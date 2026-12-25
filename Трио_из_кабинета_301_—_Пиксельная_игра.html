@@ -1,0 +1,3883 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="canopy">
+  <title>Кабинет 301: История одной дружбы — Пиксельная игра</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Canopy base palette */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Semantic & pixel-game accents */
+      --positive: #2d7a47;
+      --warning: #b87421;
+      --focus: #366948;
+      --garnet: #8c2239;
+      --garnet-soft: #f6dde2;
+      --sky-whale: #35769c;
+      --sky-whale-soft: #dceff8;
+      --pixel-frame: #252b26;
+      --pixel-screen: #1b221e;
+      --pixel-dialog: #fcf9f1;
+      --pixel-cream-card: #fffdf8;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Fonts (user requested cozy pixel-art style with Cyrillic support) */
+      --font-headline: 'Pixelify Sans', 'Nunito Sans', sans-serif;
+      --font-body: 'Nunito Sans', sans-serif;
+      --font-label: 'Press Start 2P', 'Pixelify Sans', monospace;
+      --font-dialog: 'Pixelify Sans', 'Nunito Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --pixel-shadow: 4px 4px 0 var(--pixel-frame);
+      --pixel-shadow-sm: 2px 2px 0 var(--pixel-frame);
+      --border-pixel: 3px solid var(--pixel-frame);
+      --border-soft: 1px solid var(--outline-variant);
+      --focus-ring: 0 0 0 3px var(--background), 0 0 0 5px var(--focus);
+
+      /* Type scale */
+      --display-size: clamp(1.85rem, 1.35rem + 2.2vw, 2.75rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      background-image:
+        radial-gradient(var(--outline-variant) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .game-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 2px dashed var(--outline-variant);
+    }
+
+    .title-stack {
+      max-width: 65ch;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      line-height: 1.4;
+      color: var(--tertiary);
+      background: var(--tertiary-container);
+      padding: var(--space-xs) var(--space-sm);
+      border: 2px solid var(--pixel-frame);
+      margin-bottom: var(--space-sm);
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.08;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 62ch;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Pixel buttons */
+    .px-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--border-pixel);
+      box-shadow: var(--pixel-shadow-sm);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .px-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--pixel-shadow);
+    }
+
+    .px-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .px-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .px-btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .px-btn--primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+
+    .px-btn--warm {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .px-btn--warm:hover:not(:disabled) {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .px-btn--garnet {
+      background: var(--garnet);
+      color: var(--on-primary);
+    }
+
+    .px-btn--sky {
+      background: var(--sky-whale);
+      color: var(--on-primary);
+    }
+
+    /* Chapter Almanac Strip */
+    .chapter-strip {
+      background: var(--surface-container-low);
+      border: var(--border-pixel);
+      box-shadow: var(--pixel-shadow-sm);
+      padding: var(--space-sm);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .chapter-pill {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: 2px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .chapter-pill:hover {
+      background: var(--surface-container-high);
+      border-color: var(--pixel-frame);
+    }
+
+    .chapter-pill.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--pixel-frame);
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .chapter-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      font-family: var(--font-label);
+      font-size: 0.625rem;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 2px solid var(--pixel-frame);
+      flex-shrink: 0;
+    }
+
+    .chapter-pill.is-active .chapter-num {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .chapter-pill.is-done .chapter-num {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .chapter-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .chapter-meta small {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+
+    /* Main Game Console */
+    .console-shell {
+      background: var(--surface-container-low);
+      border: var(--border-pixel);
+      box-shadow: var(--pixel-shadow);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      border: 2px solid var(--pixel-frame);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .hud-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 2px solid var(--pixel-frame);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .hud-tag--goal {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .hud-tag--hearts {
+      background: var(--garnet-soft);
+      color: var(--garnet);
+    }
+
+    /* Pixel Stage */
+    .stage-wrapper {
+      position: relative;
+      background: var(--pixel-screen);
+      border: var(--border-pixel);
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Contextual Mini-Game Action Bar */
+    .minigame-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--primary-container);
+      border: 2px solid var(--pixel-frame);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .minigame-bar.is-visible {
+      display: flex;
+    }
+
+    .minigame-prompt {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-primary-container);
+      margin: 0;
+    }
+
+    .minigame-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Progress meter inside minigames */
+    .meter-box {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: 2px solid var(--pixel-frame);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .meter-track {
+      width: 96px;
+      height: 12px;
+      background: var(--surface-container-high);
+      border: 2px solid var(--pixel-frame);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Custom Pixel Dialog Box */
+    .dialog-box {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: stretch;
+      background: var(--pixel-dialog);
+      border: var(--border-pixel);
+      padding: var(--space-md);
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .portrait-frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container);
+      border: var(--border-pixel);
+      padding: var(--space-xs);
+      min-height: 96px;
+    }
+
+    #portrait-canvas {
+      width: 72px;
+      height: 72px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .dialog-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .dialog-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .speaker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      padding: 2px var(--space-sm);
+      border: 2px solid var(--pixel-frame);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .speaker-badge[data-who="dasha"] {
+      background: var(--garnet-soft);
+      color: var(--garnet);
+    }
+
+    .speaker-badge[data-who="ksenia"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .speaker-badge[data-who="nadezhda"] {
+      background: var(--sky-whale-soft);
+      color: var(--sky-whale);
+    }
+
+    .speaker-badge[data-who="narrator"] {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .speaker-role {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .dialog-text {
+      font-family: var(--font-dialog);
+      font-size: 1.1875rem;
+      line-height: 1.48;
+      color: var(--on-surface);
+      margin: 0;
+      min-height: 3.1em;
+    }
+
+    .dialog-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .dialog-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .dialog-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Section Headings */
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 2px solid var(--pixel-frame);
+      padding-bottom: var(--space-sm);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Character Dossiers */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .char-card {
+      background: var(--surface-container-low);
+      border: var(--border-pixel);
+      box-shadow: var(--pixel-shadow);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .char-card.is-featured {
+      background: var(--primary-container);
+    }
+
+    .char-top {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .char-portrait-canvas {
+      width: 64px;
+      height: 64px;
+      border: 2px solid var(--pixel-frame);
+      background: var(--background);
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .char-name {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 2px 0;
+    }
+
+    .char-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .char-traits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .trait-tag {
+      font-family: var(--font-headline);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: var(--background);
+      border: 1px solid var(--pixel-frame);
+      padding: 2px var(--space-sm);
+    }
+
+    .char-desc {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+    }
+
+    /* Polaroid Memory Album */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .polaroid {
+      background: var(--pixel-cream-card);
+      border: var(--border-pixel);
+      box-shadow: var(--pixel-shadow-sm);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+
+    .polaroid.is-unlocked:hover {
+      transform: translateY(-2px);
+    }
+
+    .polaroid-canvas {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-container-high);
+      border: 2px solid var(--pixel-frame);
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .polaroid-cap {
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .polaroid-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Finale Envelopes Section */
+    .finale-panel {
+      background: var(--surface-container-low);
+      border: var(--border-pixel);
+      box-shadow: var(--pixel-shadow);
+      padding: var(--space-xl) var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .to-be-continued {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--pixel-screen);
+      color: var(--on-primary);
+      border: var(--border-pixel);
+      padding: var(--space-lg);
+    }
+
+    .tbc-title {
+      font-family: var(--font-label);
+      font-size: clamp(1rem, 0.8rem + 1vw, 1.375rem);
+      line-height: 1.5;
+      color: var(--tertiary-container);
+      margin: 0;
+    }
+
+    .tbc-sub {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--primary-container);
+      font-size: 0.9375rem;
+      max-width: 56ch;
+    }
+
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .envelope-card {
+      background: var(--background);
+      border: var(--border-pixel);
+      box-shadow: var(--pixel-shadow);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+
+    .envelope-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .envelope-btn {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .letter-paper {
+      display: none;
+      background: var(--pixel-cream-card);
+      border: 2px solid var(--pixel-frame);
+      padding: var(--space-lg);
+      position: relative;
+      box-shadow: inset 0 0 0 4px var(--surface-container);
+      animation: letterReveal var(--dur-long) var(--ease-out);
+    }
+
+    .letter-paper.is-open {
+      display: block;
+    }
+
+    .letter-paper h3 {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--primary);
+    }
+
+    .letter-paper p {
+      margin: 0 0 var(--space-sm) 0;
+      font-size: 0.98rem;
+      line-height: 1.68;
+      max-width: 62ch;
+    }
+
+    .letter-sign {
+      margin-top: var(--space-md);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      color: var(--garnet);
+    }
+
+    @keyframes letterReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .footer-note {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .dialog-box {
+        grid-template-columns: 1fr;
+      }
+      .portrait-frame {
+        flex-direction: row;
+        justify-content: flex-start;
+        min-height: auto;
+        padding: var(--space-xs) var(--space-sm);
+      }
+      .console-shell {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Header -->
+    <header class="game-header">
+      <div class="title-stack">
+        <span class="kicker">ТИРАСПОЛЬ · ЭКОНОМ · КАБИНЕТ 301</span>
+        <h1>Кабинет 301: Хроники одной дружбы</h1>
+        <p class="subtitle">Уютная пиксельная игра о Даше, Ксении Данииловне и Надежде Николаевне — трёх подругах и коллегах, ставших настоящей семьёй.</p>
+      </div>
+      <div class="header-controls">
+        <button type="button" class="px-btn" id="btn-sound" onclick="toggleSound()" aria-pressed="true">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M2 5h3l4-3v12L5 11H2V5zm9.5.5l1-1c1.3 1.3 1.3 5.7 0 7l-1-1c.8-.8.8-4.2 0-5z"/>
+          </svg>
+          <span id="sound-label">Звук: Вкл</span>
+        </button>
+        <button type="button" class="px-btn" id="btn-music" onclick="toggleMusic()" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M6 2h7v9.5a2 2 0 1 1-1.5-1.94V4.5H7.5v7a2 2 0 1 1-1.5-1.94V2z"/>
+          </svg>
+          <span id="music-label">Мелодия: Выкл</span>
+        </button>
+        <button type="button" class="px-btn" id="btn-reset" onclick="resetProgress(this)">Сбросить</button>
+      </div>
+    </header>
+
+    <!-- Chapter Navigation Strip -->
+    <nav class="chapter-strip" aria-label="Выбор главы">
+      <button type="button" class="chapter-pill is-active" id="nav-0" onclick="selectChapter(0)">
+        <span class="chapter-num" id="num-0">00</span>
+        <span class="chapter-meta">Пролог<small>Кабинет 301</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-1" onclick="selectChapter(5)">
+        <span class="chapter-num" id="num-1">01</span>
+        <span class="chapter-meta">Знакомство с Ксенией<small>6 сентября 2024 · Пятница</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-2" onclick="selectChapter(6)">
+        <span class="chapter-num" id="num-2">02</span>
+        <span class="chapter-meta">Знакомство с Надеждой<small>16 сентября 2025 · Вторник</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-3" onclick="selectChapter(1)">
+        <span class="chapter-num" id="num-3">03</span>
+        <span class="chapter-meta">День рождения<small>Сюрприз с китом</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-4" onclick="selectChapter(2)">
+        <span class="chapter-num" id="num-4">04</span>
+        <span class="chapter-meta">Молдова<small>Кувшинки и звери</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-5" onclick="selectChapter(8)">
+        <span class="chapter-num" id="num-5">05</span>
+        <span class="chapter-meta">Прогулка в парке<small>Кошки, собаки и смех</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-6" onclick="selectChapter(9)">
+        <span class="chapter-num" id="num-6">06</span>
+        <span class="chapter-meta">Поездка на автобусе<small>Сонная Даша</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-7" onclick="selectChapter(3)">
+        <span class="chapter-num" id="num-7">07</span>
+        <span class="chapter-meta">Мегадом<small>Настольный теннис</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-8" onclick="selectChapter(4)">
+        <span class="chapter-num" id="num-8">08</span>
+        <span class="chapter-meta">Комната 314<small>Забота и чай</small></span>
+      </button>
+      <button type="button" class="chapter-pill" id="nav-9" onclick="selectChapter(7)">
+        <span class="chapter-num" id="num-9">FIN</span>
+        <span class="chapter-meta">Финал<small>Письма от Даши</small></span>
+      </button>
+    </nav>
+
+    <!-- Interactive Game Console -->
+    <section class="console-shell" aria-label="Игровой экран">
+      <div class="hud-bar">
+        <div class="hud-group">
+          <span class="hud-tag" id="hud-location">Экономфак · Кабинет 301</span>
+          <span class="hud-tag hud-tag--goal" id="hud-goal">Знакомство с коалицией</span>
+        </div>
+        <div class="hud-group">
+          <span class="hud-tag hud-tag--hearts" id="hud-memories">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 14s-6-3.6-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 14 6c0 4.4-6 8-6 8z"/>
+            </svg>
+            <span id="memories-count">Воспоминания: 0 / 8</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="stage-wrapper">
+        <canvas id="game-canvas" width="480" height="270" aria-label="Игровая пиксельная сцена"></canvas>
+      </div>
+
+      <!-- Mini-Game Interactive Controls Bar -->
+      <div class="minigame-bar" id="minigame-bar">
+        <p class="minigame-prompt" id="minigame-prompt">Выполните задание на сцене!</p>
+        <div class="minigame-actions" id="minigame-actions"></div>
+      </div>
+
+      <!-- Custom Pixel Dialog Box -->
+      <div class="dialog-box" role="region" aria-live="polite" aria-label="Диалог персонажей">
+        <div class="portrait-frame">
+          <canvas id="portrait-canvas" width="24" height="24" aria-hidden="true"></canvas>
+        </div>
+        <div class="dialog-content">
+          <div class="dialog-header">
+            <span class="speaker-badge" id="speaker-badge" data-who="narrator">Рассказчик</span>
+            <span class="speaker-role" id="speaker-role">Тирасполь · Кафедра Бизнес-информатики</span>
+          </div>
+          <p class="dialog-text" id="dialog-text">Загрузка уютного мира…</p>
+          <div class="dialog-footer">
+            <span class="dialog-hint" id="dialog-hint">Подсказка: нажимайте на сцену или клавишу Пробел</span>
+            <div class="dialog-buttons" id="dialog-buttons">
+              <button type="button" class="px-btn px-btn--primary" id="btn-next" onclick="advanceDialog()">Далее</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Heroines Dossier -->
+    <section class="section-block" aria-labelledby="heading-heroines">
+      <div class="section-head">
+        <h2 id="heading-heroines">Наша слаженная коалиция</h2>
+        <span class="speaker-role">Кафедра «Бизнес-информатики и математических методов в экономике»</span>
+      </div>
+      <div class="char-grid">
+        <article class="char-card">
+          <div class="char-top">
+            <canvas class="char-portrait-canvas" id="card-portrait-dasha" width="24" height="24" aria-hidden="true"></canvas>
+            <div>
+              <h3 class="char-name">Даша</h3>
+              <p class="char-sub">Маленький зумер-программист</p>
+            </div>
+          </div>
+          <div class="char-traits">
+            <span class="trait-tag">Ураган</span>
+            <span class="trait-tag">Душнила</span>
+            <span class="trait-tag">Многозадачность</span>
+            <span class="trait-tag">Хаос</span>
+          </div>
+          <p class="char-desc">За банку энергетика и пончик напишет программу, которая будет быстро работать (или нет)</p>
+        </article>
+
+        <article class="char-card is-featured">
+          <div class="char-top">
+            <canvas class="char-portrait-canvas" id="card-portrait-ksenia" width="24" height="24" aria-hidden="true"></canvas>
+            <div>
+              <h3 class="char-name">Ксения Данииловна</h3>
+              <p class="char-sub">Душа нашей тройки</p>
+            </div>
+          </div>
+          <div class="char-traits">
+            <span class="trait-tag">Чуткость</span>
+            <span class="trait-tag">Мудрость</span>
+            <span class="trait-tag">Глубина</span>
+            <span class="trait-tag">Тепло</span>
+          </div>
+          <p class="char-desc">Имеет удивительную способность успокаивать нервные срывы и истерики Даши. Иначе Даша уже бы лежала в палате №6 в смерительной рубашке</p>
+        </article>
+
+        <article class="char-card">
+          <div class="char-top">
+            <canvas class="char-portrait-canvas" id="card-portrait-nadezhda" width="24" height="24" aria-hidden="true"></canvas>
+            <div>
+              <h3 class="char-name">Надежда Николаевна</h3>
+              <p class="char-sub">Характер нашей тройки</p>
+            </div>
+          </div>
+          <div class="char-traits">
+            <span class="trait-tag">Надежность</span>
+            <span class="trait-tag">Стойкость</span>
+            <span class="trait-tag">Доброта</span>
+            <span class="trait-tag">Терпение</span>
+          </div>
+          <p class="char-desc">Умеет отговорить шефа от любого опрометчивого поступка. И Дашу. Особенно Дашу</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Polaroid Memory Album -->
+    <section class="section-block" aria-labelledby="heading-album">
+      <div class="section-head">
+        <h2 id="heading-album">Пиксельный фотоальбом Даши</h2>
+        <span class="speaker-role">Снимки открываются по мере прохождения глав</span>
+      </div>
+      <div class="album-grid">
+        <article class="polaroid" id="pol-1">
+          <canvas class="polaroid-canvas" id="pol-canvas-1" width="120" height="90" aria-hidden="true"></canvas>
+          <p class="polaroid-cap">1. Первая пара с Ксенией Данииловной</p>
+          <p class="polaroid-sub" id="pol-sub-1">Пройдите главу знакомства с Ксенией, чтобы проявить снимок.</p>
+        </article>
+        <article class="polaroid" id="pol-2">
+          <canvas class="polaroid-canvas" id="pol-canvas-2" width="120" height="90" aria-hidden="true"></canvas>
+          <p class="polaroid-cap">2. Первая встреча с Надеждой Николаевной</p>
+          <p class="polaroid-sub" id="pol-sub-2">Пройдите главу знакомства с Надеждой, чтобы проявить снимок.</p>
+        </article>
+        <article class="polaroid" id="pol-3">
+          <canvas class="polaroid-canvas" id="pol-canvas-3" width="120" height="90" aria-hidden="true"></canvas>
+          <p class="polaroid-cap">3. Кит и голубые шарики</p>
+          <p class="polaroid-sub" id="pol-sub-3">Пройдите главу дня рождения, чтобы проявить снимок.</p>
+        </article>
+        <article class="polaroid" id="pol-4">
+          <canvas class="polaroid-canvas" id="pol-canvas-4" width="120" height="90" aria-hidden="true"></canvas>
+          <p class="polaroid-cap">4. Кувшинки и контактный зоопарк</p>
+          <p class="polaroid-sub" id="pol-sub-4">Пройдите главу Молдовы, чтобы проявить снимок.</p>
+        </article>
+        <article class="polaroid" id="pol-5">
+          <canvas class="polaroid-canvas" id="pol-canvas-5" width="120" height="90" aria-hidden="true"></canvas>
+          <p class="polaroid-cap">5. Прогулка втроём в парке</p>
+          <p class="polaroid-sub" id="pol-sub-5">Пройдите главу прогулки, чтобы проявить снимок.</p>
+        </article>
+        <article class="polaroid" id="pol-6">
+          <canvas class="polaroid-canvas" id="pol-canvas-6" width="120" height="90" aria-hidden="true"></canvas>
+          <p class="polaroid-cap">6. Сонная поездка в автобусе</p>
+          <p class="polaroid-sub" id="pol-sub-6">Пройдите главу автобусной поездки, чтобы проявить снимок.</p>
+        </article>
+        <article class="polaroid" id="pol-7">
+          <canvas class="polaroid-canvas" id="pol-canvas-7" width="120" height="90" aria-hidden="true"></canvas>
+          <p class="polaroid-cap">7. Фигурный пинг-понг в зале</p>
+          <p class="polaroid-sub" id="pol-sub-7">Пройдите главу спортзала, чтобы проявить снимок.</p>
+        </article>
+        <article class="polaroid" id="pol-8">
+          <canvas class="polaroid-canvas" id="pol-canvas-8" width="120" height="90" aria-hidden="true"></canvas>
+          <p class="polaroid-cap">8. Тепло комнаты 314</p>
+          <p class="polaroid-sub" id="pol-sub-8">Пройдите главу комнаты 314, чтобы проявить снимок.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Finale & Letters -->
+    <section class="finale-panel" id="finale-section" aria-labelledby="heading-finale">
+      <div class="to-be-continued">
+        <div>
+          <h2 class="tbc-title" id="heading-finale">Продолжение следует…</h2>
+          <p class="tbc-sub">Половина университета гадает, чья же Даша дочка — Надежды Николаевны или Ксении Данииловны. А правда теплее любых догадок: жизнь связала нас сердцами, превратив кабинет 301 в настоящий дом.</p>
+        </div>
+        <button type="button" class="px-btn px-btn--warm" onclick="selectChapter(5)">Смотреть финальную сцену</button>
+      </div>
+
+      <div class="envelopes-grid">
+        <!-- Envelope 1: Ksenia Daniilovna -->
+        <article class="envelope-card">
+          <div class="envelope-header">
+            <div>
+              <h3 class="char-name">Конверт для Ксении Данииловны</h3>
+              <p class="char-sub">Личное письмо-благодарность от Даши</p>
+            </div>
+            <svg width="36" height="36" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="1" y="3" width="14" height="10" fill="#f0eae0" stroke="#2a302b" stroke-width="1.2"/>
+              <path d="M1.5 3.5L8 9L14.5 3.5" stroke="#2a302b" stroke-width="1.2"/>
+              <rect x="6.5" y="7" width="3" height="3" fill="#366948"/>
+            </svg>
+          </div>
+          <button type="button" class="px-btn px-btn--primary envelope-btn" id="btn-env-ksenia" onclick="toggleLetter('ksenia')" aria-expanded="false">
+            <span>Открыть конверт</span>
+            <span id="env-status-ksenia">Запечатано</span>
+          </button>
+          <div class="letter-paper" id="letter-ksenia">
+            <h3>Дорогая Ксения Данииловна!</h3>
+            <p>Иногда в жизни встречаются люди, которых совершенно невозможно описать одним словом. Ибо они становятся чем-то большим, чем просто знакомыми, коллегами или наставниками. Они постепенно занимают особенное место в сердце, и однажды понимаешь, что уже не представляешь свою жизнь без их присутствия.</p>
+            <p>Для меня Вы именно такой человек.</p>
+            <p>Я не знаю, существует ли достаточно точное слово для того чувства, которое я испытываю, когда думаю о Вас. Это и благодарность, и нежность, и восхищение, и огромное желание видеть Вас счастливой.</p>
+            <p>Мне очень дорого наше общение. Наши разговоры, шутки, моменты молчания, объятия и даже те маленькие эпизоды, которые, возможно, для кого-то показались бы совершенно обыкновенными. Для меня в них гораздо больше смысла, чем можно выразить словами.</p>
+            <p>Знаете, мне иногда хочется, чтобы Вы могли хотя бы на мгновение увидеть себя моими глазами. Увидеть, сколько в Вас силы, мудрости, красоты и удивительных качеств, которые Вы порой сами за собой не замечаете. Мне хочется напоминать Вам об этом, быть тем самым зеркалом, в котором Вы сможете увидеть не только свои сомнения и недостатки, но и всё то прекрасное, что в Вас есть.</p>
+            <p>Я хочу, чтобы Вы знали: Вам совершенно не обязательно всегда быть сильной. Необязательно всё выдерживать, обо всём заботиться и для всех находить правильные слова. Вы имеете такое же право на поддержку, нежность и заботу, какое так естественно дарите другим. Позволяйте мне делить с Вами Ваши трудности, ведь я рада быть для Вас опорой.</p>
+            <p>Спасибо Вам за доверие. За то, что позволяете мне быть рядом, за искренность и за ту особенную близость, которую я очень берегу.</p>
+            <p>Я не знаю, как сложатся обстоятельства, сколько всего ещё изменится и какие дороги нам предстоит пройти. Но мне бы очень хотелось, чтобы среди всех этих перемен у нас оставалось наше маленькое, особенное место друг у друга в жизнях.</p>
+            <p>Я очень дорожу Вами. И надеюсь, что Вы никогда в этом не усомнитесь.</p>
+            <p class="letter-sign">С огромной нежностью и любовью.</p>
+          </div>
+        </article>
+
+        <!-- Envelope 2: Nadezhda Nikolaevna -->
+        <article class="envelope-card">
+          <div class="envelope-header">
+            <div>
+              <h3 class="char-name">Конверт для Надежды Николаевны</h3> 
+              <p class="char-sub">Личное письмо-благодарность от Даши</p>
+            </div>
+            <svg width="36" height="36" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="1" y="3" width="14" height="10" fill="#f0eae0" stroke="#2a302b" stroke-width="1.2"/>
+              <path d="M1.5 3.5L8 9L14.5 3.5" stroke="#2a302b" stroke-width="1.2"/>
+              <rect x="6.5" y="7" width="3" height="3" fill="#35769c"/>
+            </svg>
+          </div>
+          <button type="button" class="px-btn px-btn--sky envelope-btn" id="btn-env-nadezhda" onclick="toggleLetter('nadezhda')" aria-expanded="false">
+            <span>Открыть конверт</span>
+            <span id="env-status-nadezhda">Запечатано</span>
+          </button>
+          <div class="letter-paper" id="letter-nadezhda">
+            <h3>Дорогая Надежда Николаевна!</h3>
+            <p>Мне хочется оставить Вам несколько слов, которые, возможно, не всегда удаётся произнести вслух. Ибо такой уж я стыдливый человек, который боится сказать обо всем, что чувствует, глаза в глаза, (хотя сейчас сижу по левую сторону от Вас и умираю от тревожности:).</p>
+            <p>Знаете, я думаю, что далеко не каждому человеку в жизни выпадает счастье встретить того, чья забота проявляется не в громких словах и обещаниях, а в самых обыкновенных мелочах. В чашке чая, в предложении перекусить, в вопросе о самочувствии, в готовности помочь, даже когда об этом не просят.</p>
+            <p>Для меня Вы именно такой человек. И от одного осознания этого я испытываю огромное счастье. Правда. Мне очень повезло с Вами.</p>
+            <p>Я очень ценю Вашу способность замечать то, что порой остаётся незамеченным другими. Вашу внимательность, участие, чувство ответственности и ту особенную теплоту, которую Вы умеете дарить окружающим, а особенно мне. Иногда даже небольшое проявление заботы может значить гораздо больше, чем кажется. А я ценю каждый из таких моментов</p>
+            <p>Спасибо Вам за то, что в моей жизни есть человек, рядом с которым я могу чувствовать поддержку. За доверие, за терпение, за совместные будни, разговоры и даже за самые обычные рабочие моменты, которые благодаря Вам становятся чем-то гораздо большим.</p>
+            <p>Мне хочется, чтобы Вы тоже иногда чувствовали ту заботу, которую так щедро отдаёте другим. Чтобы у Вас всегда находились силы на себя, поводы для улыбок и люди, рядом с которыми не нужно быть сильной, ответственной и всё контролировать. И я хочу стать для Вас тем человеком, рядом с которым можно не бояться осуждения, одиночества и боли.</p>
+            <p>Я искренне рада, что однажды наши дороги пересеклись. Что тогда осенью Вы сказали мне о работе, а я не испугалась и согласилась попробовать. И очень надеюсь, что впереди у нас ещё много хороших воспоминаний.</p>
+            <p>Спасибо, что Вы есть в моей жизни. Спасибо за все, что Вы уже успели сделать для меня. И спасибо за то, что Вы продолжаете делать для меня.</p>
+            <p class="letter-sign">С теплом и большой благодарностью.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Создано по истории дружбы в 301-м кабинете Экономического факультета (Тирасполь).</span>
+      <span>Управление: клик/тап по сцене, Пробел для диалога, стрелки или кнопки для мини-игр.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. STATE & PERSISTENCE
+    // =========================================================================
+    const TOTAL_CHAPTERS = 10;
+    let appState = {
+      currentChapter: 0,
+      completedChapters: [], // [0, 1, 2, 3, 4]
+      openedLetters: [],     // ['ksenia', 'nadezhda']
+      soundEnabled: true,
+      musicEnabled: false
+    };
+
+    // Runtime state for scenes & minigames
+    let runtime = {
+      phase: 'dialog', // 'dialog' | 'minigame' | 'outro' | 'done'
+      dialogIndex: 0,
+      outroIndex: 0,
+      typeTimer: null,
+      fullText: ``,
+      revealedChars: 0,
+      isTyping: false,
+      animTick: 0,
+      lastTime: 0,
+      particles: [],
+      // Chapter 0 explore hotspots
+      ch0Inspected: { dasha: false, ksenia: false, nadezhda: false, room: false },
+      // Chapter 1 surprise minigame
+      ch1Balloons: [false, false, false, false, false],
+      ch1WhalePlaced: false,
+      ch1CandlesLit: false,
+      ch1DoorOpened: false,
+      ch1CandlesBlown: false,
+      ch1Puzzle: [2, 0, 1, 3],
+      ch1PuzzleSolved: false,
+      // Chapter 2 Moldova: 'pond' -> 'zoo'
+      ch2SubStage: 'pond',
+      boatX: 110,
+      boatY: 165,
+      boatTargetX: 110,
+      boatTargetY: 165,
+      lilies: [
+        { x: 185, y: 120, photographed: false },
+        { x: 265, y: 185, photographed: false },
+        { x: 335, y: 130, photographed: false },
+        { x: 405, y: 175, photographed: false },
+        { x: 125, y: 215, photographed: false }
+      ],
+      kseniaCalm: 75,
+      moldovaPondFailed: false,
+      ch5FormulaStep: 0,
+      ch6ResearchTasks: [false, false, false],
+      ch8CatsFed: false,
+      ch8CatStep: 0,
+      ch8CatCaught: false,
+      ch8DogsFed: false,
+      ch8PhotoTaken: false,
+      ch8LaughTimer: 0,
+      ch9GlassesTaken: false,
+      ch9PhoneTaken: false,
+      ch9SleepStable: 100,
+      ch9SleepTimer: null,
+      ch9PettingUntil: 0,
+      ch9NextBumpAt: 3500,
+      ch9BumpUntil: 0,
+      moldovaTimer: null,
+      cameraFlash: 0,
+      selectedFood: 'carrot',
+      zooAnimals: [
+        { id: 'horse', name: `Лошадка`, food: 'carrot', x: 95, y: 170, fed: false, jump: 0 },
+        { id: 'alpaca', name: `Альпака`, food: 'apple', x: 195, y: 155, fed: false, jump: 0 },
+        { id: 'pig', name: `Мини-пиг`, food: 'cabbage', x: 295, y: 190, fed: false, jump: 0 },
+        { id: 'ostrich', name: `Страус`, food: 'corn', x: 385, y: 155, fed: false, jump: 0 }
+      ],
+      // Chapter 3 Gym Rally
+      paddleX: 240,
+      ballX: 240,
+      ballY: 120,
+      ballVX: 2.3,
+      ballVY: 1.9,
+      rallyHits: 0,
+      rallyGoal: 8,
+      skateTrail: [],
+      keysDown: { left: false, right: false, up: false, down: false },
+      // Chapter 4 Dorm 314
+      careItems: { tea: false, meds: false, soup: false, hug: false },
+      dashaRecovered: false
+    };
+
+    // =========================================================================
+    // 2. RETRO WEB AUDIO SYNTHESIZER (Zero external audio files)
+    // =========================================================================
+    let audioCtx = null;
+    let musicInterval = null;
+    let musicNoteIdx = 0;
+
+    function ensureAudio() {
+      if (!appState.soundEnabled && !appState.musicEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function() {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type, gainVal, delay) {
+      if (!appState.soundEnabled) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal || 0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (duration || 0.08));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + (duration || 0.08) + 0.01);
+    }
+
+    function playBlip(who) {
+      const pitchMap = { dasha: 520, ksenia: 410, nadezhda: 350, narrator: 290 };
+      const base = pitchMap[who] || 320;
+      playTone(base + (Math.random() * 24 - 12), 0.04, 'triangle', 0.035, 0);
+    }
+
+    function playPop() {
+      playTone(340, 0.05, 'sine', 0.08, 0);
+      playTone(540, 0.07, 'triangle', 0.07, 0.04);
+    }
+
+    function playSnap() {
+      playTone(900, 0.03, 'square', 0.04, 0);
+      playTone(620, 0.05, 'triangle', 0.04, 0.03);
+    }
+
+    function playBounce(hits) {
+      const freq = 360 + Math.min(hits, 10) * 35;
+      playTone(freq, 0.07, 'square', 0.04, 0);
+    }
+
+    function playHeart() {
+      playTone(523.25, 0.1, 'triangle', 0.06, 0);
+      playTone(659.25, 0.1, 'triangle', 0.06, 0.07);
+      playTone(783.99, 0.14, 'triangle', 0.07, 0.14);
+      playTone(1046.5, 0.22, 'sine', 0.07, 0.21);
+    }
+
+    function playEnvelopeSound() {
+      playTone(440, 0.12, 'sine', 0.05, 0);
+      playTone(554.37, 0.12, 'sine', 0.05, 0.09);
+      playTone(659.25, 0.18, 'triangle', 0.06, 0.18);
+    }
+
+    function startMusicLoop() {
+      stopMusicLoop();
+      if (!appState.musicEnabled) return;
+      const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 783.99, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 587.33];
+      musicInterval = setInterval(function() {
+        if (!appState.musicEnabled) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const freq = melody[musicNoteIdx % melody.length];
+        musicNoteIdx++;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }, 420);
+    }
+
+    function stopMusicLoop() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      updateAudioButtons();
+      if (appState.soundEnabled) playPop();
+      saveState();
+    }
+
+    function toggleMusic() {
+      appState.musicEnabled = !appState.musicEnabled;
+      updateAudioButtons();
+      if (appState.musicEnabled) {
+        ensureAudio();
+        startMusicLoop();
+      } else {
+        stopMusicLoop();
+      }
+      saveState();
+    }
+
+    function updateAudioButtons() {
+      const btnSound = document.getElementById('btn-sound');
+      const lblSound = document.getElementById('sound-label');
+      if (btnSound && lblSound) {
+        btnSound.setAttribute('aria-pressed', String(appState.soundEnabled));
+        lblSound.textContent = appState.soundEnabled ? `Звук: Вкл` : `Звук: Выкл`;
+      }
+      const btnMusic = document.getElementById('btn-music');
+      const lblMusic = document.getElementById('music-label');
+      if (btnMusic && lblMusic) {
+        btnMusic.setAttribute('aria-pressed', String(appState.musicEnabled));
+        lblMusic.textContent = appState.musicEnabled ? `Мелодия: Вкл` : `Мелодия: Выкл`;
+      }
+    }
+
+    // =========================================================================
+    // 3. PIXEL ART PORTRAITS & SPRITE RENDERING
+    // =========================================================================
+    // Palette codes for 24x24 portraits
+    const PAL = {
+      '.': null,
+      'k': '#222624', // dark outline
+      's': '#f7d5be', // skin light
+      'S': '#e3b598', // skin shadow
+      'b': '#f09ba5', // warm blush
+      'w': '#ffffff', // white eye highlight / shirt
+      'g': '#7a1c34', // Dasha garnet hair dark
+      'G': '#a32c49', // Dasha garnet hair light
+      'e': '#4d2b18', // brown eyes / Nadezhda hair shadow
+      'c': '#255c42', // Dasha cardigan green
+      'C': '#3b825f', // Dasha cardigan light
+      'l': '#bfe3f5', // glasses lens tint
+      'd': '#2b211f', // Ksenia dark hair shadow
+      'D': '#4a3a37', // Ksenia dark hair highlight
+      't': '#2a8f82', // Ksenia blue-green eyes
+      'T': '#4ab3a3', // Ksenia blouse teal
+      'u': '#1f6b61', // Ksenia blouse shadow
+      'm': '#5e3822', // Nadezhda long brown hair
+      'M': '#855336', // Nadezhda hair highlight
+      'o': '#c97b2b', // Nadezhda warm ochre jacket
+      'O': '#e39a4b', // Nadezhda jacket highlight
+      'r': '#c94c5e', // smile / lips
+      'n': '#366948', // narrator leaf badge
+      'y': '#f2d4a7'  // gold star
+    };
+
+    function buildPortraitMatrix(who, expr) {
+      // Base 24x24 portrait templates per character
+      if (who === 'dasha') {
+        const rows = [
+          '........................',
+          '.......kkkkkkkkkk.......',
+          '.....kggggGGGGggggk.....',
+          '....kgGGGggggggGGGgk....',
+          '...kgGGgssssssssgGGgk...',
+          '...kgGgssssssssssgGgk...',
+          '..kggGsskkkkkkkkssGggk..',
+          '..kggGsklsseklssekGggk..',
+          '..kggGskleekkleekkGggk..',
+          '..kggGsskkkkkkkkssGggk..',
+          '..kggGssbsssSssbssGggk..',
+          '..kgggsssssrrrrossgggk..',
+          '...kggksssSSSSssskggk...',
+          '...kggk..kssssk..kggk...',
+          '....kk....kssk....kk....',
+          '........kcwwwwck........',
+          '......kccCwwwwCcck......',
+          '.....kccCCwwwwCCcck.....',
+          '....kccCCCwwwwCCCcck....',
+          '....kccCCCwwwwCCCcck....',
+          '....kccCCCCCCCCCCcck....',
+          '....kkkkkkkkkkkkkkkk....',
+          '........................',
+          '........................'
+        ];
+        return tweakExpression(rows, expr, 'dasha');
+      }
+      if (who === 'ksenia') {
+        const rows = [
+          '........................',
+          '......kkkkkkkkkkkk......',
+          '....kddddDDDDDDddddk....',
+          '...kddDDddddddddDDddk...',
+          '..kddDdsssssssssssdDdk..',
+          '..kdDdsssssssssssssdDk..',
+          '..kdDdsswwsssswwsssdDk..',
+          '..kdDdssttksssttkssdDk..',
+          '..kdDdssttksssttkssdDk..',
+          '..kddDssbsssSssbsssdDk..',
+          '..kddDsssssrrrrosssdDk..',
+          '..kdddksssSSSSssskdddk..',
+          '..kdddk..kssssk..kdddk..',
+          '...kdk...kssssk...kdk...',
+          '...kk...kTwwwwTk...kk...',
+          '......kTTTwwwwTTTk......',
+          '.....kTTTTwwwwTTTTk.....',
+          '....kuTTTTwwwwTTTTuk....',
+          '....kuTTTTTTTTTTTTuk....',
+          '....kuTTTTTTTTTTTTuk....',
+          '....kkkkkkkkkkkkkkkk....',
+          '........................',
+          '........................',
+          '........................'
+        ];
+        return tweakExpression(rows, expr, 'ksenia');
+      }
+      if (who === 'nadezhda') {
+        const rows = [
+          '........................',
+          '......kkkkkkkkkkkk......',
+          '....kmmmmMMMMMMmmmmk....',
+          '...kmmMMmmmmmmmmMMmmk...',
+          '..kmmMmsssssssssssmMmk..',
+          '..kmMmsssssssssssssmMk..',
+          '..kmMmsswwsssswwsssmMk..',
+          '..kmMmsseekssseekssmMk..',
+          '..kmMmsseekssseekssmMk..',
+          '..kmMmssbsssSssbsssmMk..',
+          '..kmmMsssssrrrrosssmMk..',
+          '..kmmMksssSSSSssskmMmk..',
+          '..kmmMk..kssssk..kmMmk..',
+          '..kmmk...kssssk...kmmk..',
+          '..kmmk..kOwwwwOk..kmmk..',
+          '..kmmk.kOOwwwwOOk.kmmk..',
+          '..kmmkkoOOwwwwOOokkmmk..',
+          '..kmmkkoOOOOOOOOokkmmk..',
+          '..kmmkkoOOOOOOOOokkmmk..',
+          '..kmmkkoOOOOOOOOokkmmk..',
+          '..kkkkkkkkkkkkkkkkkkkk..',
+          '........................',
+          '........................',
+          '........................'
+        ];
+        return tweakExpression(rows, expr, 'nadezhda');
+      }
+      // Narrator: Cabinet 301 Emblem
+      return [
+        '........................',
+        '....kkkkkkkkkkkkkkkk....',
+        '...kppppppppppppppppk...',
+        '...kpnnnnnnnnnnnnnnpk...',
+        '...kpnnyyyyyyyyyynnpk...',
+        '...kpnnyyyyyyyyyynnpk...',
+        '...kpnnyykkkykkkyynpk...',
+        '...kpnnyykkkkkkyynnpk...',
+        '...kpnnyykkkykkkyynpk...',
+        '...kpnnyyyyyyyyyynnpk...',
+        '...kpnnyykkkykkkyynpk...',
+        '...kpnnyykkkykkkyynpk...',
+        '...kpnnyyyyyyyyyynnpk...',
+        '...kpnnnnnnnnnnnnnnpk...',
+        '...kpnwwwwwwwwwwwwnpk...',
+        '...kpnwkkkkkkkkkkwnpk...',
+        '...kpnwkcccccccckwnpk...',
+        '...kpnwkccwwwwcckwnpk...',
+        '...kpnwkcccccccckwnpk...',
+        '...kpnwwwwwwwwwwwwnpk...',
+        '...kkkkkkkkkkkkkkkkkk...',
+        '........................',
+        '........................',
+        '........................'
+      ];
+    }
+
+    function tweakExpression(rows, expr, who) {
+      const grid = rows.map(function(r) { return r.split(''); });
+      const mouthRow = who === 'dasha' ? 11 : 10;
+      if (expr === 'happy' || expr === 'laugh') {
+        grid[mouthRow][11] = 'w';
+        grid[mouthRow][12] = 'w';
+        grid[mouthRow][13] = 'r';
+        grid[mouthRow][14] = 'r';
+      } else if (expr === 'worried') {
+        grid[mouthRow][11] = 'S';
+        grid[mouthRow][12] = 'k';
+        grid[mouthRow][13] = 'k';
+        grid[mouthRow][14] = 'S';
+      } else if (expr === 'sick') {
+        // Extra rosy cheeks and soft tired mouth
+        grid[mouthRow - 1][8] = 'r';
+        grid[mouthRow - 1][9] = 'b';
+        grid[mouthRow - 1][15] = 'b';
+        grid[mouthRow - 1][16] = 'r';
+        grid[mouthRow][11] = 'S';
+        grid[mouthRow][12] = 'r';
+        grid[mouthRow][13] = 'r';
+        grid[mouthRow][14] = 'S';
+      }
+      return grid;
+    }
+
+    function drawPortraitOnCanvas(canvasId, who, expr) {
+      const cvs = document.getElementById(canvasId);
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      // Warm pixel background tint
+      const bgMap = {
+        dasha: '#f6dde2',
+        ksenia: '#d8efe0',
+        nadezhda: '#dceff8',
+        narrator: '#f2d4a7'
+      };
+      ctx.fillStyle = bgMap[who] || '#f0eae0';
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+      const grid = buildPortraitMatrix(who, expr || 'normal');
+      for (let y = 0; y < 24; y++) {
+        for (let x = 0; x < 24; x++) {
+          const ch = grid[y][x];
+          const col = PAL[ch] || (ch === 'p' ? '#e8e0d2' : null);
+          if (col) {
+            ctx.fillStyle = col;
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+    }
+
+    // Draw full-body pixel characters on the 480x270 game canvas
+    // Note: height accuracy -> Dasha tallest (scaleH 1.08), Ksenia middle (1.0), Nadezhda shortest (0.92)
+    function drawCharacterSprite(ctx, who, cx, bottomY, options) {
+      const opts = options || {};
+      const scale = opts.scale || 2;
+      const bob = opts.bob || 0;
+      const sit = !!opts.sit;
+      const hug = !!opts.hug;
+      const lying = !!opts.lying;
+
+      // Height multiplier faithfully preserving: Dasha > Ksenia > Nadezhda
+      let torsoH = 12;
+      let legH = sit ? 4 : 10;
+      if (who === 'dasha') { torsoH = 13; legH = sit ? 4 : 12; }
+      if (who === 'ksenia') { torsoH = 12; legH = sit ? 4 : 10; }
+      if (who === 'nadezhda') { torsoH = 11; legH = sit ? 3 : 8; }
+
+      const px = function(rx, ry, rw, rh, col) {
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.round(cx + rx * scale), Math.round(bottomY + ry * scale + bob), Math.round(rw * scale), Math.round(rh * scale));
+      };
+
+      if (lying) {
+        // Lying cozy in dorm bed (horizontal head + blanket covers body)
+        px(-7, -14, 14, 12, who === 'dasha' ? '#7a1c34' : '#5e3822'); // hair on pillow
+        px(-5, -12, 10, 9, '#f7d5be'); // face
+        px(-4, -9, 3, 2, '#222624'); // glasses left
+        px(1, -9, 3, 2, '#222624');  // glasses right
+        px(-1, -9, 2, 1, '#222624');
+        px(-4, -6, 2, 1, '#e87a8a'); // fever blush
+        px(2, -6, 2, 1, '#e87a8a');
+        px(-1, -5, 2, 1, '#9e4756');
+        return;
+      }
+
+      const totalBodyTop = -(legH + torsoH + 11);
+
+      // Legs & Shoes
+      const legCol = who === 'dasha' ? '#2c3240' : (who === 'ksenia' ? '#2b3d38' : '#3d332c');
+      px(-4, -legH, 3, legH - 2, legCol);
+      px(1, -legH, 3, legH - 2, legCol);
+      px(-5, -2, 4, 2, '#222624');
+      px(1, -2, 4, 2, '#222624');
+
+      // Torso / Jacket / Sweater
+      const topCol = who === 'dasha' ? '#2d6b4e' : (who === 'ksenia' ? '#368a7e' : '#c97b2b');
+      const shirtCol = '#fcf9f1';
+      px(-5, -(legH + torsoH), 10, torsoH, topCol);
+      px(-2, -(legH + torsoH), 4, Math.min(6, torsoH - 2), shirtCol);
+
+      // Arms (hugging or resting or holding paddle)
+      if (hug) {
+        px(-8, -(legH + torsoH) + 1, 4, 4, topCol);
+        px(5, -(legH + torsoH) + 1, 4, 4, topCol);
+      } else if (opts.paddle) {
+        px(-7, -(legH + torsoH) + 1, 2, 7, topCol);
+        px(5, -(legH + torsoH) + 1, 3, 5, topCol);
+        px(7, -(legH + torsoH) - 1, 4, 4, '#c94338'); // ping pong paddle
+        px(7, -(legH + torsoH) + 3, 1, 3, '#8f5822');
+      } else {
+        px(-7, -(legH + torsoH) + 1, 2, torsoH - 2, topCol);
+        px(5, -(legH + torsoH) + 1, 2, torsoH - 2, topCol);
+        px(-7, -(legH + 3), 2, 2, '#f7d5be');
+        px(5, -(legH + 3), 2, 2, '#f7d5be');
+      }
+
+      // Head & Hair
+      const headY = totalBodyTop;
+      const hairBack = who === 'dasha' ? '#7a1c34' : (who === 'ksenia' ? '#2b211f' : '#5e3822');
+      const hairHi = who === 'dasha' ? '#a32c49' : (who === 'ksenia' ? '#4a3a37' : '#855336');
+
+      if (who === 'nadezhda') {
+        // Long flowing brown hair past shoulders
+        px(-6, headY, 12, 18, hairBack);
+        px(-5, headY + 1, 10, 4, hairHi);
+      } else if (who === 'ksenia') {
+        // Shoulder-length cascade hair
+        px(-6, headY, 12, 13, hairBack);
+        px(-5, headY + 1, 10, 4, hairHi);
+      } else {
+        // Dasha garnet bob
+        px(-6, headY, 12, 11, hairBack);
+        px(-5, headY + 1, 10, 3, hairHi);
+      }
+
+      // Face
+      px(-4, headY + 3, 8, 7, '#f7d5be');
+      // Bangs
+      px(-4, headY + 2, 8, 2, hairBack);
+      if (who === 'dasha') {
+        // Glasses + brown eyes
+        px(-4, headY + 5, 3, 2, '#222624');
+        px(1, headY + 5, 3, 2, '#222624');
+        px(-1, headY + 5, 2, 1, '#222624');
+        px(-3, headY + 5, 1, 1, '#bfe3f5');
+        px(2, headY + 5, 1, 1, '#bfe3f5');
+      } else if (who === 'ksenia') {
+        // Blue-green eyes
+        px(-3, headY + 5, 2, 2, '#2a8f82');
+        px(1, headY + 5, 2, 2, '#2a8f82');
+      } else {
+        // Brown eyes
+        px(-3, headY + 5, 2, 2, '#4d2b18');
+        px(1, headY + 5, 2, 2, '#4d2b18');
+      }
+
+      // Smile
+      px(-1, headY + 8, 2, 1, '#c94c5e');
+    }
+
+    // 4. STORY SCRIPTS & CHAPTER DATA
+    const CHAPTERS = [
+      {
+        id: 0,
+        location: `Тирасполь · Экономфак · Кабинет 301`,
+        goal: `Познакомиться с подругами в кабинете 301`,
+        intro: [
+          { who: `narrator`, role: `Тирасполь · Экономический факультет`, expr: `normal`, text: `Добро пожаловать на Экономический факультет в Тирасполе! За этой дверью прячется самый тёплый кабинет во всем универе — кабинет №301.` },
+          { who: `dasha`, role: `Даша · 4 курс, инженер-программист`, expr: `happy`, text: `Привет! Я Даша. Учусь на 4 курсе на «Бизнес-информатике» и работаю тут с 3 курса. У нас в кабинете три стола, дартс на шкафу, комнатные растения и две картины на стенах, а еще уют и тепло!` },
+          { who: `ksenia`, role: `Ксения Данииловна · к.ф.-м.н., доцент`, expr: `happy`, text: `Мы с Надеждой Николаевной обе окончили физмат и знакомы уже много лет. А с Дашей я познакомилась ещё на 2 курсе на дифференциально-разностных уравнениях в сентябре 2024 года!` },
+          { who: `nadezhda`, role: `Надежда Николаевна · зам. завкафедрой`, expr: `normal`, text: `А осенью 3 курса я позвала Дашу работать к нам на кафедру. Теперь половина университета гадает, кем же мы все приходимся друг другу!` },
+          { who: `dasha`, role: `Даша · 20 лет`, expr: `laugh`, text: `А на самом деле у нас просто слаженная коалиция, как настоящая семья! Кликай по нашим столам и вещам в кабинете, чтобы узнать детали, или нажми «Перейти к Главе 1»!` }
+        ],
+        outro: []
+      },
+      { 
+        id: 1,
+        location: `Кабинет 301 · Осенний сюрприз`,
+        goal: `Украсить кабинет к дню рождения Надежды Николаевны`,
+        intro: [
+          { who: `narrator`, role: `Осень · День рождения Надежды Николаевны`, expr: `normal`, text: `Осень. Сегодня день рождения Надежды Николаевны! Ксения Данииловна ведёт именинницу из соседнего корпуса, отвлекая её разговорами, будто Даша страшно занята бумагами на кафедре.` },
+          { who: `ksenia`, role: `Ксения Данииловна · В чате в телеграмме`, expr: `worried`, text: `Дашуль, мы уже подходим! Я совсем не умею врать и так переживаю, что она догадается… Поторопись, мы уже на лестнице!` },
+          { who: `dasha`, role: `Даша · Заперлась в кабинете 301`, expr: `happy`, text: `Так! Дверь закрыта изнутри — время готовить сюрприз! Нужно развесить шарики по кабинету, положить на стол подушку-кита с подарком и зажечь свечи на торте.` }
+        ],
+        outro: [
+          { who: `dasha`, role: `Даша · С тортом у двери`, expr: `happy`, text: `Сюрприз! С днём рождения, дорогая Надежда Николаевна!` },
+          { who: `nadezhda`, role: `Надежда Николаевна · Удивлённо улыбается`, expr: `laugh`, text: `Ой, девочки!.. Вы всё это время меня разыгрывали? Какие красивые шарики и этот милый кит на столе… Спасибо вам, родные!` },
+          { who: `ksenia`, role: `Ксения Данииловна · Выдыхает с улыбкой`, expr: `laugh`, text: `Уф, слава богу! Я чуть не проговорилась по дороге из корпуса — совсем не умею врать! Задувайте свечи скорее, а потом — обниматься!` },
+          { who: `narrator`, role: `Памятный снимок открыт!`, expr: `normal`, text: `Свечи задуты, подарки вручены, а в кабинете 301 стало ещё теплее от крепких объятий. Первый снимок добавлен в фотоальбом Даши!` }
+        ]
+      },
+      {
+        id: 2,
+        location: `Молдова · Молдова · Ферма кувшинок и зоопарк`,
+        goal: `Сделать 5 фото кувшинок и покормить зверей`,
+        intro: [
+          { who: `narrator`, role: `Совместная поездка в Молдову`, expr: `normal`, text: `Выходные! Наше трио отправилось на экскурсию в Молдову. Первая остановка — сказочная ферма кувшинок с тихим прудом и деревянной лодкой.` },
+          { who: `ksenia`, role: `Ксения Данииловна · У причала`, expr: `worried`, text: `Девочки, я вообще-то боюсь воды… Но ради вашей компании и этих потрясающих кувшинок я точно поплыву! Только не раскачивайте лодку!` },
+          { who: `dasha`, role: `Даша · С фотоаппаратом`, expr: `happy`, text: `Я буду сидеть рядом и фотографировать всё вокруг! Плывём к 5 самым красивым кувшинкам — а если Ксения Данииловна заволнуется, нажмём «Обнять Ксению»!` }
+        ],
+        outro: [
+          { who: `nadezhda`, role: `Надежда Николаевна · В контактном зоопарке`, expr: `laugh`, text: `Вот это день! Сначала покорили пруд с кувшинками, а теперь накормили и лошадку, и альпаку, и смешного мини-пига, и даже страуса!` },
+          { who: `ksenia`, role: `Ксения Данииловна · Смеётся`, expr: `happy`, text: `Знаете, с вами я даже страх воды забыла. Сколько у Даши получилось фотографий на память — настоящий репортаж!` },
+          { who: `narrator`, role: `Памятный снимок открыт!`, expr: `normal`, text: `Смех, шутки и тёплый ветер навсегда остались в феноменальной памяти Даши и в её фотоальбоме!` }
+        ]
+      },
+      {
+        id: 3,
+        location: `Спортивный зал · Теннисный корт`,
+        goal: `Провести весёлый розыгрыш из 8 ударов`,
+        intro: [
+          { who: `narrator`, role: `Вечер в спортивном зале`, expr: `normal`, text: `Сегодня коалиция решила сменить кабинет 301 и кинотеатр на спортивный зал! В планах была спокойная партия в настольный теннис…` },
+          { who: `dasha`, role: `Даша · С ракеткой`, expr: `laugh`, text: `Только мячик у нас с характером! Стоит ему улететь за стол — и настольный теннис мгновенно превращается в бадминтон, догонялки по всему залу и даже фигурное катание!` },
+          { who: `nadezhda`, role: `Надежда Николаевна · Готова к подаче`, expr: `happy`, text: `Двигай ракетку влево и вправо (мышкой, кнопками или стрелками) и отбивай мячик 8 раз подряд — посмотрим, во что превратится наша игра!` }
+        ],
+        outro: [
+          { who: `ksenia`, role: `Ксения Данииловна · Отдышавшись`, expr: `laugh`, text: `Я такого фигурного катания по паркету ещё не видела! У меня уже щёки болят от смеха!` },
+          { who: `dasha`, role: `Даша · Запыхавшаяся и счастливая`, expr: `happy`, text: `Зато олимпийское золото по дружбе точно наше! Добавляю этот кадр в наш альбом!` }
+        ]
+      },
+      {
+        id: 4,
+        location: `Общежитие · 3 этаж · Комната 314`,
+        goal: `Передать Даше чай, лекарства, суп и объятия`,
+        intro: [
+          { who: `narrator`, role: `Студенческая общага · Комната 314`, expr: `normal`, text: `Однажды Даша простудилась и осталась в своей комнате. Но разве в такой коалиции кто-то оставляет подругу одну?` },
+          { who: `dasha`, role: `Даша · Под одеялом`, expr: `sick`, text: `Кхм… Надежда Николаевна с Ксенией Данииловной уже едут. Каждый день звонят, приносят лекарства и вкусную еду…` },
+          { who: `nadezhda`, role: `Надежда Николаевна · Заходит с пакетами`, expr: `happy`, text: `Тук-тук! Мы привезли горячий чай, лекарства, домашний суп и самые крепкие объятия. Помоги передать всё Даше, чтобы она скорее поправилась!` }
+        ],
+        outro: [
+          { who: `dasha`, role: `Даша · Здоровая и румяная`, expr: `happy`, text: `Я уже почти совсем здорова! С такой заботой никакая простуда не устоит. Спасибо, что всегда рядом и никогда не бросаете!` },
+          { who: `ksenia`, role: `Ксения Данииловна · Обнимает Дашу`, expr: `happy`, text: `Все трудности и радости — на троих! А теперь отдыхай и набирайся сил, завтра снова ждём тебя за твоим столом в нашем кабинете.` }
+        ]
+      },
+      {
+        id: 5,
+        location: `Тирасполь · Корпус Б · Аудитория 228`,
+        goal: `Запомнить первую встречу с Ксенией Данииловной`,
+        intro: [
+          { who: `narrator`, role: `6 сентября 2024 года · Пятница · Первая пара`, expr: `normal`, text: `Шестое сентября 2024 года, пятница. Первая пара у Дашиной группы — дифференциально-разностные уравнения. Даша приходит в кабинет вместе со своей группой.` },
+          { who: `dasha`, role: `Даша · У дверей кабинета`, expr: `worried`, text: `Ксения Данииловна уже в кабинете. Я стараюсь вести себя спокойно, но вдруг понимаю: пронзительный взгляд, который скользит по группе, остановился именно на мне.` },
+          { who: `ksenia`, role: `Ксения Данииловна · У преподавательского стола`, expr: `normal`, text: `Пара идёт своим курсом. Формулы, вопросы, тишина у доски и отдельные записи в тетрадях постепенно расставляют всё по местам.` },
+          { who: `dasha`, role: `Даша · К концу пары`, expr: `normal`, text: `К концу пары тревога спадает. Все заняли привычные места — так же, как если бы всё уже было известно заранее. Но Даша понимает: на самом деле всё только начинается.` }
+        ],
+        outro: [
+          { who: `ksenia`, role: `Ксения Данииловна · После пары`, expr: `happy`, text: `Даша справилась с первым заданием и узнала главное: строгий взгляд преподавателя не означал ничего страшного — Ксения внимательно смотрела на каждого, а особенно на то, кто был готов разобраться.` },
+          { who: `dasha`, role: `Даша · Выходит из кабинета`, expr: `happy`, text: `Первое знакомство осталось в памяти не страхом, а любопытством. Что ж, кажется, этот кабинет станет важной частью моей истории.` }
+        ]
+      },
+      {
+        id: 6,
+        location: `Тирасполь · Корпус Г · Кабинет 207`,
+        goal: `Познакомиться с Надеждой Николаевной ближе`,
+        intro: [
+          { who: `narrator`, role: `16 сентября 2025 года · Вторник`, expr: `normal`, text: `Шестнадцатое сентября 2025 года, вторник. Даша приходит на пару Надежды Николаевны ко второму курсу, чтобы взять задание и темы для НИР.` },
+          { who: `dasha`, role: `Даша · Перед встречей`, expr: `worried`, text: `Собранность Надежды Николаевны и её серьёзное выражение лица немного пугают Дашу. Всё выглядит очень официально и точно.` },
+          { who: `nadezhda`, role: `Надежда Николаевна · В коридоре у кабинета`, expr: `normal`, text: `Даша получает тему, задание и объяснения. Несмотря на строгую первую встречу, всё оказывается понятным и спокойным.` },
+          { who: `dasha`, role: `Даша · После нескольких встреч`, expr: `happy`, text: `После следующих встреч становится ясно: внешний серьёзный настрой вовсе не мешает доброжелательности. Надежда Николаевна очень хороший человек, к которому хочется прийти снова.` }
+        ],
+        outro: [
+          { who: `nadezhda`, role: `Надежда Николаевна · С заданием по НИР`, expr: `happy`, text: `Тема выбрана, метод понятен, срок записан. Надежда Николаевна остаётся собранной, но теперь её спокойная строгость кажется Даше заботой о результате.` },
+          { who: `dasha`, role: `Даша · После нескольких встреч`, expr: `happy`, text: `Теперь я понимаю: за серьёзностью спрятана невероятная надёжность. Надежда Николаевна — хороший человек, которому можно доверять.` }
+        ]
+      },
+      {
+        id: 8,
+        location: `Тирасполь · Городской парк`,
+        goal: `Угостить кошек и собак и сделать общий снимок`,
+        intro: [
+          { who: `narrator`, role: `Дневная прогулка втроём`, expr: `normal`, text: `Городской парк встречает подруг мягким солнцем и шорохом листвы. Даша достает пакетик угощений, а Ксения и Надежда Николаевна уже замечают хвостатых прохожих.` },
+          { who: `dasha`, role: `Даша · С фотоаппаратом`, expr: `happy`, text: `Сегодня просто гуляем и никуда не спешим! Помогите покормить кошечек, собачек и поймать кадр, где мы все смеёмся.` },
+          { who: `ksenia`, role: `Ксения Данииловна · У скамейки`, expr: `laugh`, text: `Осторожно, эта рыжая кошка уже решила, что я её личная подруга. А Даша успела сфотографировать меня с кормом для кошки!` },
+          { who: `nadezhda`, role: `Надежда Николаевна · У дорожки`, expr: `happy`, text: `А собачка машет хвостом в знак того, что прогулка одобрена. Осталось общее фото — и пусть в кадре будет побольше смеха.` }
+        ],
+        outro: [
+          { who: `dasha`, role: `Даша · Смотрит в экран телефона`, expr: `laugh`, text: `Получилось! Бездомные хвостики сыты, а у нас в кадре трое счастливых лиц и столько смеха, что он почти слышен на фотографии.` },
+          { who: `narrator`, role: `Памятный снимок открыт!`, expr: `normal`, text: `Этот тихий парк стал ещё одним местоимением в истории коалиции: «мы втроём» снова звучало как «дом».` }
+        ]
+      },
+      {
+        id: 9,
+        location: `Поездка · Автобус`,
+        goal: `Аккуратно снять очки и забрать телефон Даши`,
+        intro: [
+          { who: `narrator`, role: `Очередная совместная поездка`, expr: `normal`, text: `Автобус мягко качается на дороге. Даша засыпает на плече у Надежды Николаевны, телефон всё ещё в её руках, а очки едва держатся на носу.` },
+          { who: `nadezhda`, role: `Надежда Николаевна · Смотрит на Дашу`, expr: `happy`, text: `Не будем будить. Помоги снять очки и осторожно забрать телефон — движения должны быть медленными и тихими.` },
+          { who: `ksenia`, role: `Ксения Данииловна · В кресле впереди`, expr: `normal`, text: `Я буду наблюдать за дорожкой и подсказывать. Главное — сохранять сон Даши: резкие движения могут всё испортить!` },
+          { who: `dasha`, role: `Даша · Спит спокойно`, expr: `sick`, text: `…м-м…` }
+        ],
+        outro: [
+          { who: `nadezhda`, role: `Надежда Николаевна · Шепчет`, expr: `happy`, text: `Готово. Очки сняты, телефон надёжно в стороне, а Даша даже не проснулась.` },
+          { who: `ksenia`, role: `Ксения Данииловна · Оборачивается`, expr: `laugh`, text: `Осторожнее: у нас получилась идеальная тихая операция. Теперь пусть она спокойно досмотрит сон в автобусе.` },
+          { who: `narrator`, role: `Памятный снимок открыт!`, expr: `normal`, text: `Автобус едет дальше, за окном сменяются пейзажи, а трое героинь бережно переживают эти тихие минуты.` }
+        ]
+      },
+      {
+        id: 7,
+        location: `Тирасполь · Закат · Продолжение следует…`,
+        goal: `Прочитать личные письма от Даши`,
+        intro: [
+          { who: `narrator`, role: `Тёплый вечер в Тирасполе`, expr: `normal`, text: `Вот так из рабочих будней, дифференциальных уравнений, совместных поездок, кино и чая в 314-й комнате сложилась история, которая не заканчивается никогда.` },
+          { who: `dasha`, role: `Даша · Смотрит на подруг`, expr: `happy`, text: `Ксения Данииловна, Надежда Николаевна… Я подготовила для каждой из вас отдельный конверт ниже под экраном. Обязательно откройте их! Продолжение следует…` }
+        ],
+        outro: []
+      }
+    ];
+
+    // =========================================================================
+    // 5. DIALOG & TYPEWRITER CONTROLLER
+    // =========================================================================
+    function getChapter(chId) {
+      return CHAPTERS.find(function(ch) { return ch.id === chId; }) || CHAPTERS[0];
+    }
+
+    function getCurrentLines() {
+      const ch = getChapter(appState.currentChapter);
+      if (!ch) return [];
+      return runtime.phase === 'outro' ? ch.outro : ch.intro;
+    }
+
+    function showDialogLine() {
+      const lines = getCurrentLines();
+      const idx = runtime.phase === 'outro' ? runtime.outroIndex : runtime.dialogIndex;
+      const line = lines[idx];
+      if (!line) return;
+
+      const badge = document.getElementById('speaker-badge');
+      const roleEl = document.getElementById('speaker-role');
+      const textEl = document.getElementById('dialog-text');
+      const hintEl = document.getElementById('dialog-hint');
+      if (!badge || !roleEl || !textEl) return;
+
+      const nameMap = {
+        dasha: `Даша`,
+        ksenia: `Ксения Данииловна`,
+        nadezhda: `Надежда Николаевна`,
+        narrator: `Рассказчик`
+      };
+      badge.dataset.who = line.who;
+      badge.textContent = nameMap[line.who] || `Рассказчик`;
+      roleEl.textContent = line.role || ``;
+
+      drawPortraitOnCanvas('portrait-canvas', line.who, line.expr);
+
+      if (runtime.typeTimer) {
+        clearInterval(runtime.typeTimer);
+        runtime.typeTimer = null;
+      }
+
+      runtime.fullText = line.text;
+      runtime.revealedChars = 0;
+      runtime.isTyping = true;
+      textEl.textContent = ``;
+
+      let stepCount = 0;
+      runtime.typeTimer = setInterval(function() {
+        runtime.revealedChars += 2;
+        if (runtime.revealedChars >= runtime.fullText.length) {
+          textEl.textContent = runtime.fullText;
+          runtime.isTyping = false;
+          clearInterval(runtime.typeTimer);
+          runtime.typeTimer = null;
+        } else {
+          textEl.textContent = runtime.fullText.slice(0, runtime.revealedChars);
+          stepCount++;
+          if (stepCount % 3 === 0) playBlip(line.who);
+        }
+      }, 24);
+
+      if (hintEl) {
+        hintEl.textContent = runtime.phase === 'dialog' && appState.currentChapter === 0
+          ? `Кликайте по героиням и предметам в кабинете или нажмите «Далее»`
+          : `Нажмите «Далее» или клавишу Пробел`;
+      }
+      renderDialogButtons();
+    }
+
+    function renderDialogButtons() {
+      const box = document.getElementById('dialog-buttons');
+      if (!box) return;
+      const chIdx = appState.currentChapter;
+
+      if (runtime.phase === 'minigame') {
+        box.innerHTML = `<button type="button" class="px-btn" onclick="skipMinigame()">Завершить задание</button>`;
+        return;
+      }
+
+      if (runtime.phase === 'done') {
+        const chapterSequence = [0, 5, 6, 1, 2, 8, 9, 3, 4, 7];
+        const sequenceIndex = chapterSequence.indexOf(chIdx);
+        if (sequenceIndex >= 0 && sequenceIndex < chapterSequence.length - 1) {
+          box.innerHTML = `<button type="button" class="px-btn px-btn--primary" onclick="selectChapter(${chapterSequence[sequenceIndex + 1]})">Следующая глава</button>`;
+        } else {
+          box.innerHTML = `<button type="button" class="px-btn px-btn--warm" onclick="scrollToLetters()">Перейти к письмам</button>`;
+        }
+        return;
+      }
+
+      const lines = getCurrentLines();
+      const idx = runtime.phase === 'outro' ? runtime.outroIndex : runtime.dialogIndex;
+      const isLast = idx >= lines.length - 1;
+
+      if (chIdx === 0 && isLast) {
+        box.innerHTML = `<button type="button" class="px-btn px-btn--primary" onclick="finishPrologueAndGo()">Перейти к Главе 1</button>`;
+      } else if (chIdx === 7 && isLast) {
+        box.innerHTML = `<button type="button" class="px-btn px-btn--warm" onclick="advanceDialog()">Завершить финальную сцену</button>`;
+      } else {
+        const lastLabel = (chIdx === 5 || chIdx === 6) ? 'Начать задание' : 'Начать задание';
+        box.innerHTML = `<button type="button" class="px-btn px-btn--primary" id="btn-next" onclick="advanceDialog()">${isLast && runtime.phase === 'dialog' ? lastLabel : 'Далее'}</button>`;
+      }
+    }
+
+    function finishPrologueAndGo() {
+      markChapterDone(0);
+      selectChapter(5);
+    }
+
+    function scrollToLetters() {
+      markChapterDone(7);
+      const sec = document.getElementById('finale-section');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function advanceDialog() {
+      ensureAudio();
+      const textEl = document.getElementById('dialog-text');
+      if (runtime.isTyping) {
+        clearInterval(runtime.typeTimer);
+        runtime.typeTimer = null;
+        runtime.isTyping = false;
+        if (textEl) textEl.textContent = runtime.fullText;
+        return;
+      }
+
+      if (runtime.phase === 'dialog') {
+        const lines = getChapter(appState.currentChapter).intro;
+        if (runtime.dialogIndex < lines.length - 1) {
+          runtime.dialogIndex++;
+          showDialogLine();
+        } else {
+          // Enter minigame or complete final scene
+          if (appState.currentChapter === 0) {
+            finishPrologueAndGo();
+          } else if (appState.currentChapter === 7) {
+            markChapterDone(appState.currentChapter);
+            runtime.phase = 'done';
+            renderDialogButtons();
+          } else {
+            startMinigame(appState.currentChapter);
+          }
+        }
+      } else if (runtime.phase === 'outro') {
+        const lines = getChapter(appState.currentChapter).outro;
+        if (runtime.outroIndex < lines.length - 1) {
+          runtime.outroIndex++;
+          showDialogLine();
+        } else {
+          markChapterDone(appState.currentChapter);
+          runtime.phase = 'done';
+          renderDialogButtons();
+        }
+      }
+    }
+
+    function showCustomSpeakerLine(who, expr, role, text) {
+      const badge = document.getElementById('speaker-badge');
+      const roleEl = document.getElementById('speaker-role');
+      const textEl = document.getElementById('dialog-text');
+      if (!badge || !roleEl || !textEl) return;
+      const nameMap = { dasha: `Даша`, ksenia: `Ксения Данииловна`, nadezhda: `Надежда Николаевна`, narrator: `Рассказчик` };
+      badge.dataset.who = who;
+      badge.textContent = nameMap[who] || `Рассказчик`;
+      roleEl.textContent = role;
+      drawPortraitOnCanvas('portrait-canvas', who, expr);
+      if (runtime.typeTimer) {
+        clearInterval(runtime.typeTimer);
+        runtime.typeTimer = null;
+      }
+      runtime.isTyping = false;
+      runtime.fullText = text;
+      textEl.textContent = text;
+    }
+
+    // =========================================================================
+    // 6. CHAPTER & MINIGAME STATE MACHINE
+    // =========================================================================
+    function selectChapter(chIdx) {
+      if (chIdx !== 2) stopMoldovaTimer();
+      if (chIdx !== 9) stopBusSleepTimer();
+      ensureAudio();
+      playPop();
+      appState.currentChapter = chIdx;
+      runtime.phase = 'dialog';
+      runtime.dialogIndex = 0;
+      runtime.outroIndex = 0;
+      runtime.particles = [];
+
+      // Reset chapter-specific runtime
+      if (chIdx === 1) {
+        runtime.ch1Balloons = [false, false, false, false, false];
+        runtime.ch1WhalePlaced = false;
+        runtime.ch1CandlesLit = false;
+        runtime.ch1DoorOpened = false;
+        runtime.ch1CandlesBlown = false;
+        runtime.ch1Puzzle = [2, 0, 1, 3];
+        runtime.ch1PuzzleSolved = false;
+      } else if (chIdx === 2) {
+        runtime.ch2SubStage = 'pond';
+        runtime.boatX = 95;
+        runtime.boatY = 165;
+        runtime.boatTargetX = 95;
+        runtime.boatTargetY = 165;
+        runtime.kseniaCalm = 100;
+        runtime.moldovaPondFailed = false;
+        runtime.cameraFlash = 0;
+        runtime.lilies.forEach(function(l) { l.photographed = false; });
+        runtime.zooAnimals.forEach(function(a) { a.fed = false; a.jump = 0; });
+      } else if (chIdx === 3) {
+        runtime.paddleX = 240;
+        runtime.ballX = 240;
+        runtime.ballY = 100;
+        runtime.ballVX = 2.2;
+        runtime.ballVY = 1.9;
+        runtime.rallyHits = 0;
+        runtime.skateTrail = [];
+      } else if (chIdx === 4) {
+        runtime.careItems = { tea: false, meds: false, soup: false, hug: false };
+        runtime.dashaRecovered = false;
+      } else if (chIdx === 5) {
+        runtime.ch5FormulaStep = 0;
+      } else if (chIdx === 6) {
+        runtime.ch6ResearchTasks = [false, false, false];
+      } else if (chIdx === 8) {
+        runtime.ch8CatsFed = false;
+        runtime.ch8CatStep = 0;
+        runtime.ch8CatCaught = false;
+        runtime.ch8DogsFed = false;
+        runtime.ch8PhotoTaken = false;
+        runtime.ch8LaughTimer = 0;
+      } else if (chIdx === 9) {
+        runtime.ch9GlassesTaken = false;
+        runtime.ch9PhoneTaken = false;
+        runtime.ch9SleepStable = 100;
+        runtime.ch9PettingUntil = 0;
+        runtime.ch9NextBumpAt = 3500;
+        runtime.ch9BumpUntil = 0;
+      } else if (chIdx === 7) {
+      }
+
+      const ch = getChapter(chIdx);
+      const locEl = document.getElementById('hud-location');
+      const goalEl = document.getElementById('hud-goal');
+      if (locEl && ch) locEl.textContent = ch.location;
+      if (goalEl && ch) goalEl.textContent = ch.goal;
+
+      const mgBar = document.getElementById('minigame-bar');
+      if (mgBar) mgBar.classList.remove('is-visible');
+
+      updateNavPills();
+      showDialogLine();
+      saveState();
+    }
+
+    function startMinigame(chIdx) {
+      runtime.phase = 'minigame';
+      if (chIdx === 2) ensureMoldovaTimer();
+      if (chIdx === 9) ensureBusSleepTimer();
+      const mgBar = document.getElementById('minigame-bar');
+      if (mgBar) mgBar.classList.add('is-visible');
+      updateMinigameUI();
+      renderDialogButtons();
+    }
+
+    function skipMinigame() {
+      if (appState.currentChapter === 1) {
+        runtime.ch1Balloons = [true, true, true, true, true];
+        runtime.ch1WhalePlaced = true;
+        runtime.ch1CandlesLit = true;
+        runtime.ch1DoorOpened = true;
+        runtime.ch1CandlesBlown = true;
+      } else if (appState.currentChapter === 2) {
+        runtime.lilies.forEach(function(l) { l.photographed = true; });
+        runtime.zooAnimals.forEach(function(a) { a.fed = true; });
+      } else if (appState.currentChapter === 3) {
+        runtime.rallyHits = runtime.rallyGoal;
+      } else if (appState.currentChapter === 4) {
+        runtime.careItems = { tea: true, meds: true, soup: true, hug: true };
+        runtime.dashaRecovered = true;
+      } else if (appState.currentChapter === 5) {
+        runtime.ch5FormulaStep = 3;
+      } else if (appState.currentChapter === 6) {
+        runtime.ch6ResearchTasks = [true, true, true];
+      } else if (appState.currentChapter === 8) {
+        runtime.ch8CatsFed = true;
+        runtime.ch8DogsFed = true;
+        runtime.ch8PhotoTaken = true;
+      } else if (appState.currentChapter === 9) {
+        runtime.ch9GlassesTaken = true;
+        runtime.ch9PhoneTaken = true;
+      }
+      completeMinigame();
+    }
+
+    function completeMinigame() {
+      stopMoldovaTimer();
+      stopBusSleepTimer();
+      playHeart();
+      spawnConfetti(240, 130, 32);
+      const mgBar = document.getElementById('minigame-bar');
+      if (mgBar) mgBar.classList.remove('is-visible');
+      runtime.phase = 'outro';
+      runtime.outroIndex = 0;
+      showDialogLine();
+    }
+
+    function markChapterDone(chIdx) {
+      if (appState.completedChapters.indexOf(chIdx) === -1) {
+        appState.completedChapters.push(chIdx);
+      }
+      updateNavPills();
+      updatePolaroids();
+      saveState();
+    }
+
+    function updateNavPills() {
+      const chapterSequence = [0, 5, 6, 1, 2, 8, 9, 3, 4, 7];
+      for (let i = 0; i < TOTAL_CHAPTERS; i++) {
+        const pill = document.getElementById('nav-' + i);
+        const num = document.getElementById('num-' + i);
+        if (!pill || !num) continue;
+        const chapterIndex = chapterSequence[i];
+        const isActive = appState.currentChapter === chapterIndex;
+        const isDone = appState.completedChapters.indexOf(chapterIndex) !== -1;
+        pill.classList.toggle('is-active', isActive);
+        pill.classList.toggle('is-done', isDone && !isActive);
+        if (chapterIndex === 7) {
+          num.textContent = isDone ? `★` : `FIN`;
+        } else {
+          num.textContent = isDone ? `✓` : `0${i}`;
+        }
+      }
+      const memoriesCount = document.getElementById('memories-count');
+      if (memoriesCount) {
+        const unlocked = [5, 6, 1, 2, 8, 9, 3, 4].filter(function(c) {
+          return appState.completedChapters.indexOf(c) !== -1;
+        }).length;
+        memoriesCount.textContent = `Воспоминания: ${unlocked} / 8`;
+      }
+    }
+
+    // =========================================================================
+    // 7. MINIGAME INTERACTIONS & CONTROLS UI
+    // =========================================================================
+    function updateMinigameUI() {
+      const promptEl = document.getElementById('minigame-prompt');
+      const actionsEl = document.getElementById('minigame-actions');
+      if (!promptEl || !actionsEl) return;
+
+      const ch = appState.currentChapter;
+
+      if (ch === 9) {
+        const sleepText = `${Math.round(runtime.ch9SleepStable)}%`;
+        const petting = runtime.ch9PettingUntil > Date.now();
+        promptEl.textContent = `Тихая операция в автобусе: кочки могут потревожить сон. ${petting ? 'Надежда гладит Дашу — сон защищён!' : 'Надежда может погладить Дашу.'} Сон Даши: ${sleepText}`;
+        actionsEl.innerHTML = `
+          <span class="meter-box">Спокойный сон:
+            <span class="meter-track"><span class="meter-fill" id="dasha-sleep-fill" style="width:${runtime.ch9SleepStable}%"></span></span>
+            <strong id="dasha-sleep-value">${sleepText}</strong>
+          </span>
+          <button type="button" class="px-btn px-btn--garnet" onclick="petSleepingDasha()">Погладить Дашу</button>
+          <button type="button" class="px-btn" ${runtime.ch9GlassesTaken?'disabled':''} onclick="takeDashaGlasses()">Снять очки</button>
+          <button type="button" class="px-btn" ${runtime.ch9PhoneTaken?'disabled':''} onclick="takeDashaPhone()">Взять телефон</button>`;
+      } else if (ch === 8) {
+        const cats = runtime.ch8CatsFed ? 'угостили' : 'не угостили';
+        const dogs = runtime.ch8DogsFed ? 'угостили' : 'не угостили';
+        const photo = runtime.ch8PhotoTaken ? 'готово' : 'нужно сделать';
+        promptEl.textContent = `Прогулка втроём: кошки — ${cats}, собаки — ${dogs}, общий снимок — ${photo}.`;
+        actionsEl.innerHTML = `
+          ${runtime.ch8CatCaught ? '<button type="button" class="px-btn" ' + (runtime.ch8CatsFed?'disabled':'') + ' onclick="feedParkCats()">Накормить пойманную кошку</button>' : '<span class="meter-box">Погоня за рыжей кошкой: ' + runtime.ch8CatStep + '/3</span><button type="button" class="px-btn px-btn--warm" onclick="chaseCat(\'left\')">← Поворот</button><button type="button" class="px-btn px-btn--warm" onclick="chaseCat(\'right\')">Поворот →</button><button type="button" class="px-btn px-btn--warm" onclick="chaseCat(\'jump\')">Прыгнуть</button>'}
+          <button type="button" class="px-btn" ${runtime.ch8DogsFed?'disabled':''} onclick="feedParkDogs()">Корм для собак</button>
+          <button type="button" class="px-btn px-btn--warm" ${runtime.ch8PhotoTaken?'disabled':''} onclick="takeParkPhoto()">Сделать фото со смехом</button>`;
+      } else if (ch === 5) {
+        promptEl.textContent = `Первая пара: помогите Даше последовательно оформить задание Ксении Данииловны (${runtime.ch5FormulaStep}/3).`;
+        const labels = ['Записать условие', 'Разобрать уравнение', 'Проверить ответ'];
+        actionsEl.innerHTML = labels.map(function(label, i) {
+          const active = i === runtime.ch5FormulaStep;
+          return `<button type="button" class="px-btn ${active ? 'px-btn--primary' : ''}" ${active ? '' : 'disabled'} onclick="completeMeetingStep(${i})">${i + 1}. ${label}</button>`;
+        }).join('');
+        if (runtime.ch5FormulaStep >= 3) completeMinigame();
+      } else if (ch === 6) {
+        const count = runtime.ch6ResearchTasks.filter(Boolean).length;
+        promptEl.textContent = `Соберите план НИР с Надеждой Николаевной: тема, метод и срок (${count}/3).`;
+        actionsEl.innerHTML = `
+          <button type="button" class="px-btn" ${runtime.ch6ResearchTasks[0]?'disabled':''} onclick="completeResearchTask(0)">Выбрать тему НИР</button>
+          <button type="button" class="px-btn" ${runtime.ch6ResearchTasks[1]?'disabled':''} onclick="completeResearchTask(1)">Уточнить метод</button>
+          <button type="button" class="px-btn" ${runtime.ch6ResearchTasks[2]?'disabled':''} onclick="completeResearchTask(2)">Записать срок</button>`;
+      } else if (ch === 1) {
+        const bCount = runtime.ch1Balloons.filter(Boolean).length;
+        const readyToOpen = bCount === 5 && runtime.ch1WhalePlaced && runtime.ch1CandlesLit && runtime.ch1PuzzleSolved;
+
+        if (!readyToOpen) {
+          promptEl.textContent = `Кликайте по светящимся точкам в кабинете 301 и соберите пазл сюрприза! Шарики: ${bCount}/5`;
+          actionsEl.innerHTML = `
+            <span class="meter-box">Шарики: ${bCount}/5</span>
+            <span class="meter-box">Кит-подушка: ${runtime.ch1WhalePlaced ? 'На месте' : 'Ждёт'}</span>
+            <span class="meter-box">Свечи: ${runtime.ch1CandlesLit ? 'Горят' : 'Погашены'}</span>
+            <span class="meter-box">Пазл подарка: ${runtime.ch1PuzzleSolved ? 'Собран' : 'Соберите 2×2'}</span>
+            ${runtime.ch1PuzzleSolved ? '' : '<div style="display:grid;grid-template-columns:repeat(2,44px);gap:4px">' + runtime.ch1Puzzle.map(function(v,i){ return '<button type="button" class="px-btn" style="width:44px;height:44px;padding:0" onclick="movePuzzleTile('+i+')">'+(v || '·')+'</button>'; }).join('') + '</div>'}
+          `;
+        } else if (!runtime.ch1DoorOpened) {
+          promptEl.textContent = `Всё готово! Скорее открывайте дверь Ксении и Надежде Николаевне!`;
+          actionsEl.innerHTML = `<button type="button" class="px-btn px-btn--primary" onclick="openSurpriseDoor()">Открыть дверь!</button>`;
+        } else if (!runtime.ch1CandlesBlown) {
+          promptEl.textContent = `Надежда Николаевна вошла! Помогите ей задуть свечи на торте!`;
+          actionsEl.innerHTML = `<button type="button" class="px-btn px-btn--warm" onclick="blowBirthdayCandles()">Задуть свечи!</button>`;
+        }
+      } else if (ch === 2) {
+        if (runtime.ch2SubStage === 'pond') {
+          const photos = runtime.lilies.filter(function(l) { return l.photographed; }).length;
+          if (runtime.moldovaPondFailed) {
+            promptEl.textContent = `Смелость Ксении опустилась до нуля. Уровень не пройден — начните пруд снова.`;
+            actionsEl.innerHTML = `<button type="button" class="px-btn px-btn--primary" onclick="restartMoldovaPond()">Начать пруд снова</button>`;
+            return;
+          }
+          promptEl.textContent = `Кликайте по пруду или стрелкам, чтобы сфотографировать 5 кувшинок! (${photos}/5)`;
+          actionsEl.innerHTML = `
+            <span class="meter-box">Смелость Ксении:
+              <span class="meter-track"><span class="meter-fill" id="ksenia-calm-fill" style="width:${Math.round(runtime.kseniaCalm)}%"></span></span>
+              <strong id="ksenia-calm-value">${Math.round(runtime.kseniaCalm)}%</strong>
+            </span>
+            <button type="button" class="px-btn px-btn--garnet" onclick="hugKseniaInBoat()">Обнять Ксению</button>
+            <button type="button" class="px-btn" onclick="nudgeBoat(-38,0)">←</button>
+            <button type="button" class="px-btn" onclick="nudgeBoat(0,-28)">↑</button>
+            <button type="button" class="px-btn" onclick="nudgeBoat(0,28)">↓</button>
+            <button type="button" class="px-btn" onclick="nudgeBoat(38,0)">→</button>
+          `;
+        } else {
+          const fedCount = runtime.zooAnimals.filter(function(a) { return a.fed; }).length;
+          promptEl.textContent = `Контактный зоопарк! Нажмите на каждого питомца на полянке, чтобы покормить (${fedCount}/4):`;
+          actionsEl.innerHTML = `
+            <button type="button" class="px-btn ${runtime.selectedFood==='carrot'?'px-btn--warm':''}" onclick="pickFood('carrot')">Морковка</button>
+            <button type="button" class="px-btn ${runtime.selectedFood==='apple'?'px-btn--warm':''}" onclick="pickFood('apple')">Яблоко</button>
+            <button type="button" class="px-btn ${runtime.selectedFood==='cabbage'?'px-btn--warm':''}" onclick="pickFood('cabbage')">Капуста</button>
+            <button type="button" class="px-btn ${runtime.selectedFood==='corn'?'px-btn--warm':''}" onclick="pickFood('corn')">Кукуруза</button>
+          `;
+        }
+      } else if (ch === 3) {
+        let modeName = `Настольный теннис`;
+        if (runtime.rallyHits >= 2 && runtime.rallyHits < 4) modeName = `Бадминтон!`;
+        else if (runtime.rallyHits >= 4 && runtime.rallyHits < 6) modeName = `Догонялки по залу!`;
+        else if (runtime.rallyHits >= 6) modeName = `Фигурное катание!`;
+        promptEl.textContent = `Режим: ${modeName} Отбито: ${runtime.rallyHits} / ${runtime.rallyGoal}`;
+        actionsEl.innerHTML = `
+          <span class="meter-box">Счёт: ${runtime.rallyHits}/${runtime.rallyGoal}</span>
+          <button type="button" class="px-btn" onclick="movePaddleStep(-44)">← Влево</button>
+          <button type="button" class="px-btn" onclick="movePaddleStep(44)">Вправо →</button>
+        `;
+      } else if (ch === 4) {
+        const done = Object.values(runtime.careItems).filter(Boolean).length;
+        promptEl.textContent = `Позаботьтесь о Даше в 314-й комнате (${done}/4):`;
+        actionsEl.innerHTML = `
+          <button type="button" class="px-btn ${runtime.careItems.tea?'':'px-btn--warm'}" ${runtime.careItems.tea?'disabled':''} onclick="deliverCare('tea')">Чай с лимоном</button>
+          <button type="button" class="px-btn ${runtime.careItems.meds?'':'px-btn--sky'}" ${runtime.careItems.meds?'disabled':''} onclick="deliverCare('meds')">Лекарства</button>
+          <button type="button" class="px-btn ${runtime.careItems.soup?'':'px-btn--primary'}" ${runtime.careItems.soup?'disabled':''} onclick="deliverCare('soup')">Тёплый суп</button>
+          <button type="button" class="px-btn ${runtime.careItems.hug?'':'px-btn--garnet'}" ${runtime.careItems.hug?'disabled':''} onclick="deliverCare('hug')">Объятия</button>
+        `;
+      }
+    }
+
+    function openSurpriseDoor() {
+      playPop();
+      runtime.ch1DoorOpened = true;
+      showCustomSpeakerLine('nadezhda', 'laugh', `Надежда Николаевна · На пороге`, `Ох, ничего себе! Голубые шарики, подушка с китом и торт со свечами! Девочки, спасибо вам!`);
+      updateMinigameUI();
+    }
+
+    function movePuzzleTile(index) {
+      if (appState.currentChapter !== 1 || runtime.phase !== 'minigame' || runtime.ch1PuzzleSolved) return;
+      const empty = runtime.ch1Puzzle.indexOf(0);
+      const row = Math.floor(index / 2);
+      const col = index % 2;
+      const emptyRow = Math.floor(empty / 2);
+      const emptyCol = empty % 2;
+      if (Math.abs(row - emptyRow) + Math.abs(col - emptyCol) !== 1) return;
+      const next = runtime.ch1Puzzle.slice();
+      next[empty] = next[index];
+      next[index] = 0;
+      runtime.ch1Puzzle = next;
+      if (next.every(function(value, i) { return value === [1, 2, 3, 0][i]; })) {
+        runtime.ch1PuzzleSolved = true;
+        playPop();
+      }
+      updateMinigameUI();
+    }
+
+    function blowBirthdayCandles() {
+      runtime.ch1CandlesBlown = true;
+      playHeart();
+      spawnConfetti(240, 140, 40);
+      setTimeout(function() {
+        if (appState.currentChapter === 1 && runtime.phase === 'minigame') {
+          completeMinigame();
+        }
+      }, 900);
+    }
+
+    function hugKseniaInBoat() {
+      if (runtime.moldovaPondFailed) return;
+      playHeart();
+      runtime.kseniaCalm = Math.min(100, runtime.kseniaCalm + 32);
+      updateKseniaCalmUI();
+      spawnHearts(runtime.boatX, runtime.boatY - 24, 5);
+      showCustomSpeakerLine('ksenia', 'happy', `Ксения Данииловна · В лодке`, `Спасибо за объятия, девочки! С вами совсем не страшно плыть — посмотрите, какая красота вокруг!`);
+      updateMinigameUI();
+    }
+
+    function updateKseniaCalmUI() {
+      const fill = document.getElementById('ksenia-calm-fill');
+      const value = document.getElementById('ksenia-calm-value');
+      if (fill) fill.style.width = `${Math.round(runtime.kseniaCalm)}%`;
+      if (value) value.textContent = `${Math.round(runtime.kseniaCalm)}%`;
+    }
+
+    function ensureMoldovaTimer() {
+      if (runtime.moldovaTimer) return;
+      runtime.moldovaTimer = setInterval(function() {
+        if (appState.currentChapter !== 2 || runtime.phase !== 'minigame' ||
+            runtime.ch2SubStage !== 'pond' || runtime.moldovaPondFailed) return;
+        runtime.kseniaCalm = Math.max(0, runtime.kseniaCalm - 0.5);
+        updateKseniaCalmUI();
+        if (runtime.kseniaCalm <= 0) {
+          runtime.moldovaPondFailed = true;
+          runtime.boatTargetX = runtime.boatX;
+          runtime.boatTargetY = runtime.boatY;
+          showCustomSpeakerLine('ksenia', 'worried', `Ксения Данииловна · В лодке`, `Мне стало слишком тревожно… Нужно снова начать с объятий.`);
+          updateMinigameUI();
+        }
+      }, 250);
+    }
+
+    function stopMoldovaTimer() {
+      if (runtime.moldovaTimer) {
+        clearInterval(runtime.moldovaTimer);
+        runtime.moldovaTimer = null;
+      }
+    }
+
+    function completeMeetingStep(step) {
+      if (appState.currentChapter !== 5 || step !== runtime.ch5FormulaStep) return;
+      playPop();
+      runtime.ch5FormulaStep++;
+      if (runtime.ch5FormulaStep >= 3) {
+        completeMinigame();
+      } else {
+        updateMinigameUI();
+      }
+    }
+
+    function completeResearchTask(index) {
+      if (appState.currentChapter !== 6 || runtime.ch6ResearchTasks[index]) return;
+      playPop();
+      runtime.ch6ResearchTasks[index] = true;
+      if (runtime.ch6ResearchTasks.every(Boolean)) {
+        completeMinigame();
+      } else {
+        updateMinigameUI();
+      }
+    }
+
+    function updateDashaSleepUI() {
+      const fill = document.getElementById('dasha-sleep-fill');
+      const value = document.getElementById('dasha-sleep-value');
+      if (fill) fill.style.width = `${Math.round(runtime.ch9SleepStable)}%`;
+      if (value) value.textContent = `${Math.round(runtime.ch9SleepStable)}%`;
+    }
+
+    function ensureBusSleepTimer() {
+      if (runtime.ch9SleepTimer) return;
+      let elapsed = 0;
+      runtime.ch9SleepTimer = setInterval(function() {
+        if (appState.currentChapter !== 9 || runtime.phase !== 'minigame') return;
+        elapsed += 250;
+        if (elapsed >= runtime.ch9NextBumpAt) {
+          elapsed = 0;
+          runtime.ch9NextBumpAt = 2800 + Math.floor(Math.random() * 2500);
+          runtime.ch9BumpUntil = Date.now() + 650;
+          if (runtime.ch9PettingUntil > Date.now()) {
+            runtime.ch9SleepStable = Math.min(100, runtime.ch9SleepStable + 5);
+            showCustomSpeakerLine('nadezhda', 'happy', `Надежда Николаевна · У окна`, `Кочка! Даша чуть вздрогнула, но я продолжаю гладить её по голове — сон не нарушен.`);
+          } else {
+            runtime.ch9SleepStable = Math.max(0, runtime.ch9SleepStable - 24);
+            showCustomSpeakerLine('dasha', 'worried', `Даша · Во сне`, `М-м… кочка!`);
+          }
+        }
+        updateDashaSleepUI();
+        if (runtime.ch9SleepStable <= 0) {
+          runtime.ch9SleepStable = 100;
+          runtime.ch9GlassesTaken = false;
+          runtime.ch9PhoneTaken = false;
+          runtime.ch9PettingUntil = 0;
+          runtime.ch9NextBumpAt = 3500;
+          showCustomSpeakerLine('dasha', 'worried', `Даша · Просыпается`, `Ой… я уже проснулась! Попробуем тихую операцию снова.`);
+          updateMinigameUI();
+        }
+      }, 250);
+    }
+
+    function petSleepingDasha() {
+      if (appState.currentChapter !== 9) return;
+      runtime.ch9PettingUntil = Date.now() + 3500;
+      runtime.ch9SleepStable = Math.min(100, runtime.ch9SleepStable + 4);
+      playHeart();
+      updateDashaSleepUI();
+      updateMinigameUI();
+      setTimeout(function() {
+        if (appState.currentChapter === 9 && runtime.phase === 'minigame') updateMinigameUI();
+      }, 3600);
+    }
+
+    function stopBusSleepTimer() {
+      if (runtime.ch9SleepTimer) {
+        clearInterval(runtime.ch9SleepTimer);
+        runtime.ch9SleepTimer = null;
+      }
+    }
+
+    function takeDashaGlasses() {
+      if (appState.currentChapter !== 9 || runtime.ch9GlassesTaken) return;
+      runtime.ch9GlassesTaken = true;
+      runtime.ch9SleepStable = Math.min(100, runtime.ch9SleepStable + 12);
+      playPop();
+      updateDashaSleepUI();
+      updateMinigameUI();
+      checkBusComplete();
+    }
+
+    function takeDashaPhone() {
+      if (appState.currentChapter !== 9 || runtime.ch9PhoneTaken) return;
+      runtime.ch9PhoneTaken = true;
+      runtime.ch9SleepStable = Math.min(100, runtime.ch9SleepStable + 12);
+      playPop();
+      updateDashaSleepUI();
+      updateMinigameUI();
+      checkBusComplete();
+    }
+
+    function checkBusComplete() {
+      if (runtime.ch9GlassesTaken && runtime.ch9PhoneTaken) {
+        stopBusSleepTimer();
+        setTimeout(function() { if (appState.currentChapter === 9) completeMinigame(); }, 500);
+      }
+    }
+
+    function feedParkCats() {
+      if (appState.currentChapter !== 8 || runtime.ch8CatsFed || !runtime.ch8CatCaught) return;
+      runtime.ch8CatsFed = true;
+      playPop();
+      spawnHearts(150, 190, 5);
+      updateMinigameUI();
+      checkParkComplete();
+    }
+
+    function chaseCat(action) {
+      if (appState.currentChapter !== 8 || runtime.phase !== 'minigame' || runtime.ch8CatCaught) return;
+      const route = ['left', 'jump', 'right'];
+      if (action === route[runtime.ch8CatStep]) {
+        runtime.ch8CatStep += 1;
+        playPop();
+        if (runtime.ch8CatStep >= route.length) {
+          runtime.ch8CatCaught = true;
+          runtime.ch8CatStep = route.length;
+        }
+      } else {
+        runtime.ch8CatStep = 0;
+      }
+      updateMinigameUI();
+    }
+
+    function feedParkDogs() {
+      if (appState.currentChapter !== 8 || runtime.ch8DogsFed) return;
+      runtime.ch8DogsFed = true;
+      playPop();
+      spawnHearts(330, 190, 5);
+      updateMinigameUI();
+      checkParkComplete();
+    }
+
+    function takeParkPhoto() {
+      if (appState.currentChapter !== 8 || runtime.ch8PhotoTaken) return;
+      runtime.ch8PhotoTaken = true;
+      runtime.ch8LaughTimer = 30;
+      playSnap();
+      spawnConfetti(240, 120, 24);
+      updateMinigameUI();
+      checkParkComplete();
+    }
+
+    function checkParkComplete() {
+      if (runtime.ch8CatsFed && runtime.ch8DogsFed && runtime.ch8PhotoTaken) {
+        setTimeout(function() { if (appState.currentChapter === 8) completeMinigame(); }, 500);
+      }
+    }
+
+    function restartMoldovaPond() {
+      runtime.ch2SubStage = 'pond';
+      runtime.moldovaPondFailed = false;
+      runtime.kseniaCalm = 100;
+      runtime.boatX = 95;
+      runtime.boatY = 165;
+      runtime.boatTargetX = 95;
+      runtime.boatTargetY = 165;
+      runtime.lilies.forEach(function(l) { l.photographed = false; });
+      showCustomSpeakerLine('narrator', 'normal', `Молдова · Пруд`, `Попробуем снова. Обнимайте Ксению вовремя, пока шкала смелости не опустела.`);
+      ensureMoldovaTimer();
+      updateKseniaCalmUI();
+      updateMinigameUI();
+    }
+
+    function nudgeBoat(dx, dy) {
+      runtime.boatTargetX = Math.max(55, Math.min(425, runtime.boatX + dx));
+      runtime.boatTargetY = Math.max(105, Math.min(235, runtime.boatY + dy));
+    }
+
+    function setKey(k, val) {
+      runtime.keysDown[k] = val;
+    }
+
+    function pickFood(f) {
+      playPop();
+      runtime.selectedFood = f;
+      updateMinigameUI();
+    }
+
+    function movePaddleStep(dx) {
+      runtime.paddleX = Math.max(52, Math.min(428, runtime.paddleX + dx));
+    }
+
+    function deliverCare(item) {
+      if (runtime.careItems[item]) return;
+      runtime.careItems[item] = true;
+      playHeart();
+      spawnHearts(130, 155, 6);
+
+      const msgs = {
+        tea: [`ksenia`, `happy`, `Ксения Данииловна`, `Пей горячий чай с лимоном и мёдом, Дашуль — сразу станет легче!`],
+        meds: [`nadezhda`, `normal`, `Надежда Николаевна`, `Вот лекарства. Не переживай ни о чём на кафедре, мы прикроем!`],
+        soup: [`ksenia`, `happy`, `Ксения Данииловна`, `А вот тёплый домашний супчик и мандарины — чтобы силы быстрее возвращались!`],
+        hug: [`dasha`, `happy`, `Даша · Согрелась`, `Ваши объятия лечат лучше любого лекарства! Спасибо вам, любимки!`]
+      };
+      const m = msgs[item];
+      if (m) showCustomSpeakerLine(m[0], m[1], m[2], m[3]);
+
+      const count = Object.values(runtime.careItems).filter(Boolean).length;
+      if (count >= 4) {
+        runtime.dashaRecovered = true;
+        updateMinigameUI();
+        setTimeout(function() {
+          if (appState.currentChapter === 4 && runtime.phase === 'minigame') {
+            completeMinigame();
+          }
+        }, 900);
+      } else {
+        updateMinigameUI();
+      }
+    }
+
+    // =========================================================================
+    // 8. CANVAS CLICK / POINTER / KEYBOARD HANDLERS
+    // =========================================================================
+    function getCanvasCoords(evt) {
+      const canvas = document.getElementById('game-canvas');
+      if (!canvas) return { x: 0, y: 0 };
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
+
+    function handleCanvasClick(evt) {
+      ensureAudio();
+      const pt = getCanvasCoords(evt);
+      const ch = appState.currentChapter;
+
+      // Prologue interactive clicks on characters/props
+      if (ch === 0) {
+        if (pt.x > 65 && pt.x < 130 && pt.y > 125 && pt.y < 235) {
+          playBlip('dasha');
+          showCustomSpeakerLine('dasha', 'happy', `Стол Даши`, `На столе Даши — компьютер с кодом, колонки с музыкой, вечный беспорядок и много документов!`);
+          return;
+        }
+        if (pt.x > 195 && pt.x < 275 && pt.y > 125 && pt.y < 235) {
+          playBlip('ksenia');
+          showCustomSpeakerLine('ksenia', 'happy', `Стол Ксении Данииловны`, `Здесь лежат конспекты по дифференциальным уравнениям, контрольные работы первокурсников и документы по НИР кафедры!`);
+          return;
+        }
+        if (pt.x > 335 && pt.x < 415 && pt.y > 125 && pt.y < 235) {
+          playBlip('nadezhda');
+          showCustomSpeakerLine('nadezhda', 'normal', `Стол Надежды Николаевны`, `Аккуратные папки с заданиями по финвычу, МОРу, эконометрике, матанализу и ключи от машины — Надежда Николаевна решит любой вопрос!`);
+          return;
+        }
+        if (pt.x > 25 && pt.x < 85 && pt.y > 50 && pt.y < 140) {
+          playPop();
+          showCustomSpeakerLine('narrator', 'normal', `Шкаф с дартсом`, `На шкафу висит мишень для дартса (надеюсь, когда-нибудь там появится чье-то фото), а на стенах — две картины по номерам, создающие домашний уют кабинета.`);
+          return;
+        }
+        advanceDialog();
+        return;
+      }
+
+      if (runtime.phase !== 'minigame') {
+        advanceDialog();
+        return;
+      }
+
+      // Chapter 1 hotspots
+      if (ch === 1) {
+        const balloonSpots = [
+          { x: 92, y: 66 },
+          { x: 165, y: 52 },
+          { x: 245, y: 48 },
+          { x: 325, y: 58 },
+          { x: 392, y: 74 }
+        ];
+        for (let i = 0; i < balloonSpots.length; i++) {
+          if (!runtime.ch1Balloons[i] && Math.hypot(pt.x - balloonSpots[i].x, pt.y - balloonSpots[i].y) < 26) {
+            runtime.ch1Balloons[i] = true;
+            playPop();
+            spawnHearts(balloonSpots[i].x, balloonSpots[i].y, 4);
+            updateMinigameUI();
+            return;
+          }
+        }
+        // Whale pillow spot on desk
+        if (!runtime.ch1WhalePlaced && Math.hypot(pt.x - 280, pt.y - 175) < 35) {
+          runtime.ch1WhalePlaced = true;
+          playHeart();
+          spawnHearts(280, 165, 5);
+          showCustomSpeakerLine('dasha', 'happy', `Даша · Украшает стол`, `Готово! Милая подушка в виде кита и подарок лежат прямо среди голубых шариков!`);
+          updateMinigameUI();
+          return;
+        }
+        // Cake candles spot
+        if (!runtime.ch1CandlesLit && Math.hypot(pt.x - 210, pt.y - 175) < 35) {
+          runtime.ch1CandlesLit = true;
+          playPop();
+          spawnConfetti(210, 160, 10);
+          showCustomSpeakerLine('dasha', 'happy', `Даша · Зажигает свечи`, `Свечи горят! Скорее открываем дверь, пока Ксения не растерялась в коридоре!`);
+          updateMinigameUI();
+          return;
+        }
+        // Door click when ready
+        const bCount = runtime.ch1Balloons.filter(Boolean).length;
+        if (bCount === 5 && runtime.ch1WhalePlaced && runtime.ch1CandlesLit && !runtime.ch1DoorOpened && pt.x > 395 && pt.y > 70) {
+          openSurpriseDoor();
+          return;
+        }
+        if (runtime.ch1DoorOpened && !runtime.ch1CandlesBlown) {
+          blowBirthdayCandles();
+        }
+      }
+
+      // Chapter 2 pond & zoo clicks
+      if (ch === 2) {
+        if (runtime.ch2SubStage === 'pond') {
+          runtime.boatTargetX = Math.max(50, Math.min(430, pt.x));
+          runtime.boatTargetY = Math.max(105, Math.min(238, pt.y));
+        } else {
+          for (let i = 0; i < runtime.zooAnimals.length; i++) {
+            const a = runtime.zooAnimals[i];
+            if (Math.hypot(pt.x - a.x, pt.y - a.y) < 38) {
+              if (!a.fed) {
+                a.fed = true;
+                a.jump = 14;
+                playHeart();
+                spawnHearts(a.x, a.y - 25, 6);
+                const reactions = {
+                  horse: `Лошадка радостно фыркает и хрустит угощением! Надежда Николаевна улыбается.`,
+                  alpaca: `Пушистая альпака смешно жуёт и позирует прямо в объектив Даши!`,
+                  pig: `Мини-пиг восторженно хрюкает и крутит хвостиком вокруг Ксении Данииловны!`,
+                  ostrich: `Страус важно кивает длинной шеей за вкусняшку — столько смеха!`
+                };
+                showCustomSpeakerLine('dasha', 'laugh', `${a.name} накормлена!`, reactions[a.id]);
+                updateMinigameUI();
+                const allFed = runtime.zooAnimals.every(function(an) { return an.fed; });
+                if (allFed) {
+                  setTimeout(function() {
+                    if (appState.currentChapter === 2 && runtime.phase === 'minigame') {
+                      completeMinigame();
+                    }
+                  }, 950);
+                }
+              }
+              return;
+            }
+          }
+        }
+      }
+
+      // Chapter 4 clickable items on table in Room 314
+      if (ch === 4) {
+        if (pt.x > 250 && pt.x < 310 && pt.y > 165 && pt.y < 215 && !runtime.careItems.tea) deliverCare('tea');
+        else if (pt.x > 310 && pt.x < 365 && pt.y > 165 && pt.y < 215 && !runtime.careItems.meds) deliverCare('meds');
+        else if (pt.x > 365 && pt.x < 430 && pt.y > 165 && pt.y < 215 && !runtime.careItems.soup) deliverCare('soup');
+        else if (pt.x > 80 && pt.x < 190 && pt.y > 135 && pt.y < 210 && !runtime.careItems.hug) deliverCare('hug');
+      }
+    }
+
+    function handleCanvasMove(evt) {
+      if (appState.currentChapter === 3 && runtime.phase === 'minigame') {
+        const pt = getCanvasCoords(evt);
+        runtime.paddleX = Math.max(52, Math.min(428, pt.x));
+      }
+    }
+
+    // =========================================================================
+    // 9. PARTICLES & PIXEL SCENE RENDERER (480x270)
+    // =========================================================================
+    function spawnHearts(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        runtime.particles.push({
+          kind: 'heart',
+          x: x + (Math.random() * 24 - 12),
+          y: y + (Math.random() * 10 - 5),
+          vx: Math.random() * 0.8 - 0.4,
+          vy: -0.7 - Math.random() * 0.8,
+          life: 55 + Math.floor(Math.random() * 20),
+          col: i % 2 === 0 ? '#d64564' : '#35769c'
+        });
+      }
+    }
+
+    function spawnConfetti(x, y, count) {
+      const cols = ['#35769c', '#d64564', '#366948', '#e39a4b', '#f2d4a7'];
+      for (let i = 0; i < count; i++) {
+        runtime.particles.push({
+          kind: 'confetti',
+          x: x + (Math.random() * 30 - 15),
+          y: y,
+          vx: Math.random() * 3.4 - 1.7,
+          vy: -1.5 - Math.random() * 2.2,
+          life: 65 + Math.floor(Math.random() * 30),
+          col: cols[i % cols.length]
+        });
+      }
+    }
+
+    function updateAndDrawParticles(ctx) {
+      for (let i = runtime.particles.length - 1; i >= 0; i--) {
+        const p = runtime.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.kind === 'confetti') p.vy += 0.05;
+        p.life--;
+        if (p.life <= 0) {
+          runtime.particles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = p.col;
+        if (p.kind === 'heart') {
+          const hx = Math.round(p.x);
+          const hy = Math.round(p.y);
+          ctx.fillRect(hx - 2, hy - 2, 2, 2);
+          ctx.fillRect(hx + 1, hy - 2, 2, 2);
+          ctx.fillRect(hx - 2, hy, 5, 2);
+          ctx.fillRect(hx - 1, hy + 2, 3, 1);
+        } else {
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), 3, 3);
+        }
+      }
+    }
+
+    function drawHotspotMarker(ctx, x, y, label) {
+      const pulse = Math.sin(runtime.animTick * 0.12) * 2;
+      ctx.fillStyle = '#f2d4a7';
+      ctx.fillRect(x - 10, y - 10 + pulse, 20, 20);
+      ctx.strokeStyle = '#8f5822';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 10, y - 10 + pulse, 20, 20);
+      ctx.fillStyle = '#2a302b';
+      ctx.fillRect(x - 1, y - 5 + pulse, 2, 7);
+      ctx.fillRect(x - 1, y + 4 + pulse, 2, 2);
+    }
+
+    // Shared Cabinet 301 room backdrop
+    function drawCabinet301Room(ctx, isAutumn) {
+      // Wall
+      ctx.fillStyle = '#f3ebd9';
+      ctx.fillRect(0, 0, 480, 175);
+      // Wainscoting
+      ctx.fillStyle = '#dfd0b8';
+      ctx.fillRect(0, 130, 480, 45);
+      ctx.fillStyle = '#b59d7e';
+      ctx.fillRect(0, 130, 480, 3);
+      // Floor
+      ctx.fillStyle = '#c49a6c';
+      ctx.fillRect(0, 175, 480, 95);
+      for (let fx = 0; fx < 480; fx += 32) {
+        ctx.fillStyle = '#b08659';
+        ctx.fillRect(fx, 175, 2, 95);
+      }
+
+      // Window with Tiraspol sky & plants
+      ctx.fillStyle = isAutumn ? '#e8b87d' : '#a8d5e5';
+      ctx.fillRect(145, 28, 90, 74);
+      ctx.strokeStyle = '#5c4632';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(145, 28, 90, 74);
+      ctx.fillStyle = '#5c4632';
+      ctx.fillRect(188, 28, 4, 74);
+      ctx.fillRect(145, 65, 90, 3);
+      // Potted plants on windowsill
+      drawPixelPlant(ctx, 162, 102);
+      drawPixelPlant(ctx, 214, 102);
+
+      // Two paint-by-numbers pictures on wall
+      // Picture 1 (sunset mountains)
+      ctx.fillStyle = '#5c4632';
+      ctx.fillRect(262, 34, 48, 36);
+      ctx.fillStyle = '#f2b880';
+      ctx.fillRect(266, 38, 40, 28);
+      ctx.fillStyle = '#4b6b78';
+      ctx.fillRect(266, 52, 40, 14);
+      // Picture 2 (flowers)
+      ctx.fillStyle = '#5c4632';
+      ctx.fillRect(326, 34, 48, 36);
+      ctx.fillStyle = '#d8efe0';
+      ctx.fillRect(330, 38, 40, 28);
+      ctx.fillStyle = '#c94c5e';
+      ctx.fillRect(342, 46, 8, 8);
+      ctx.fillRect(354, 44, 8, 8);
+      ctx.fillStyle = '#366948';
+      ctx.fillRect(345, 54, 12, 10);
+
+      // Tall Wardrobe with Dartboard on the left
+      ctx.fillStyle = '#855836';
+      ctx.fillRect(24, 38, 66, 142);
+      ctx.strokeStyle = '#4d311c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 38, 66, 142);
+      ctx.fillStyle = '#4d311c';
+      ctx.fillRect(56, 38, 2, 142);
+      // Dartboard on wardrobe
+      ctx.fillStyle = '#222624';
+      ctx.fillRect(42, 62, 28, 28);
+      ctx.fillStyle = '#fcf9f1';
+      ctx.fillRect(46, 66, 20, 20);
+      ctx.fillStyle = '#c94338';
+      ctx.fillRect(50, 70, 12, 12);
+      ctx.fillStyle = '#366948';
+      ctx.fillRect(54, 74, 4, 4);
+
+      // Door on right (301)
+      ctx.fillStyle = '#9c6e46';
+      ctx.fillRect(402, 54, 58, 126);
+      ctx.strokeStyle = '#4d311c';
+      ctx.strokeRect(402, 54, 58, 126);
+      ctx.fillStyle = '#f2d4a7';
+      ctx.fillRect(422, 70, 18, 10);
+      ctx.fillStyle = '#2a302b';
+      ctx.fillRect(425, 73, 12, 4); // tiny "301" plate
+      ctx.fillStyle = '#e39a4b';
+      ctx.fillRect(408, 118, 5, 5); // door knob
+    }
+
+    function drawPixelPlant(ctx, x, bottomY) {
+      ctx.fillStyle = '#b55f3c'; // terracotta pot
+      ctx.fillRect(x - 7, bottomY - 12, 14, 12);
+      ctx.fillStyle = '#8f4729';
+      ctx.fillRect(x - 9, bottomY - 15, 18, 4);
+      ctx.fillStyle = '#2f6e49'; // leaves
+      ctx.fillRect(x - 8, bottomY - 26, 6, 11);
+      ctx.fillRect(x + 2, bottomY - 28, 6, 13);
+      ctx.fillRect(x - 3, bottomY - 32, 6, 17);
+    }
+
+    function drawDesk(ctx, x, y) {
+      ctx.fillStyle = '#a87648';
+      ctx.fillRect(x - 32, y, 64, 8);
+      ctx.fillStyle = '#7a5230';
+      ctx.fillRect(x - 28, y + 8, 6, 26);
+      ctx.fillRect(x + 22, y + 8, 6, 26);
+    }
+
+    function drawBlueBalloon(ctx, x, y, tick) {
+      const sway = Math.sin(tick * 0.08 + x) * 2;
+      ctx.fillStyle = '#5c635c';
+      ctx.fillRect(x + sway, y + 14, 1, 22);
+      ctx.fillStyle = '#4a9ec9';
+      ctx.fillRect(x - 8 + sway, y - 10, 16, 22);
+      ctx.fillRect(x - 10 + sway, y - 6, 20, 14);
+      ctx.fillStyle = '#8cd3f5';
+      ctx.fillRect(x - 6 + sway, y - 7, 5, 6);
+    }
+
+    function drawWhalePillow(ctx, x, y) {
+      ctx.fillStyle = '#58a6cf';
+      ctx.fillRect(x - 12, y - 8, 24, 12);
+      ctx.fillRect(x - 9, y - 11, 18, 15);
+      // whale tail
+      ctx.fillRect(x + 11, y - 10, 5, 4);
+      ctx.fillRect(x + 14, y - 13, 4, 4);
+      // white belly & cute eye
+      ctx.fillStyle = '#eaf6fc';
+      ctx.fillRect(x - 9, y + 1, 18, 3);
+      ctx.fillStyle = '#222624';
+      ctx.fillRect(x - 7, y - 5, 2, 2);
+      ctx.fillStyle = '#f09ba5';
+      ctx.fillRect(x - 5, y - 3, 2, 1);
+    }
+
+    function drawCake(ctx, x, y, lit, blown) {
+      ctx.fillStyle = '#fcf9f1';
+      ctx.fillRect(x - 14, y - 4, 28, 6);
+      ctx.fillStyle = '#f2c1b0';
+      ctx.fillRect(x - 12, y - 16, 24, 12);
+      ctx.fillStyle = '#d96b7a';
+      ctx.fillRect(x - 12, y - 16, 24, 4);
+      // 3 candles
+      for (let i = -6; i <= 6; i += 6) {
+        ctx.fillStyle = '#4a9ec9';
+        ctx.fillRect(x + i - 1, y - 22, 2, 6);
+        if (lit && !blown) {
+          const flick = Math.floor(runtime.animTick / 4 + i) % 2;
+          ctx.fillStyle = flick ? '#ffcf40' : '#ff8c24';
+          ctx.fillRect(x + i - 1, y - 26, 2, 4);
+        }
+      }
+    }
+
+    // Main render loop
+    function renderLoop(ts) {
+      const dt = ts - runtime.lastTime;
+      runtime.lastDecayDelta = runtime.lastTime ? dt : 16;
+      runtime.lastTime = ts;
+      runtime.animTick++;
+
+      const canvas = document.getElementById('game-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const ch = appState.currentChapter;
+        if (ch === 0) renderPrologue(ctx);
+        else if (ch === 1) renderChapter1(ctx);
+        else if (ch === 2) renderChapter2(ctx);
+        else if (ch === 3) renderChapter3(ctx);
+        else if (ch === 4) renderChapter4(ctx);
+        else if (ch === 5) renderMeetingScene(ctx, 'ksenia');
+        else if (ch === 6) renderMeetingScene(ctx, 'nadezhda');
+        else if (ch === 8) renderParkScene(ctx);
+        else if (ch === 9) renderBusScene(ctx);
+        else renderFinale(ctx);
+
+        updateAndDrawParticles(ctx);
+      }
+      requestAnimationFrame(renderLoop);
+    }
+
+    // Scene 0: Cabinet 301 Prologue
+    function renderPrologue(ctx) {
+      drawCabinet301Room(ctx, false);
+      drawDesk(ctx, 100, 178);
+      drawDesk(ctx, 235, 178);
+      drawDesk(ctx, 370, 178);
+
+      // Monitors/laptops on desks
+      ctx.fillStyle = '#3a423c';
+      ctx.fillRect(88, 160, 24, 16);
+      ctx.fillStyle = '#8cd3f5';
+      ctx.fillRect(91, 163, 18, 10);
+      ctx.fillStyle = '#fcf9f1';
+      ctx.fillRect(225, 172, 18, 5); // papers
+      ctx.fillStyle = '#c97b2b';
+      ctx.fillRect(360, 170, 18, 6); // folders
+
+      const bob = Math.sin(runtime.animTick * 0.06) * 1.5;
+      drawCharacterSprite(ctx, 'dasha', 100, 232, { scale: 2, bob: bob });
+      drawCharacterSprite(ctx, 'ksenia', 235, 232, { scale: 2, bob: -bob });
+      drawCharacterSprite(ctx, 'nadezhda', 370, 232, { scale: 2, bob: bob });
+    }
+
+    // Scene 1: Birthday Surprise in Cabinet 301
+    function renderChapter1(ctx) {
+      drawCabinet301Room(ctx, true);
+
+      // Opened door vs closed door
+      if (runtime.ch1DoorOpened || runtime.phase === 'outro' || runtime.phase === 'done') {
+        ctx.fillStyle = '#1b221e';
+        ctx.fillRect(402, 54, 58, 126); // dark hallway outside
+        ctx.fillStyle = '#c49a6c';
+        ctx.fillRect(402, 175, 58, 5);
+      }
+
+      drawDesk(ctx, 105, 182);
+      drawDesk(ctx, 245, 182);
+
+      // Balloons
+      const balloonSpots = [
+        { x: 92, y: 66 },
+        { x: 165, y: 52 },
+        { x: 245, y: 48 },
+        { x: 325, y: 58 },
+        { x: 392, y: 74 }
+      ];
+      for (let i = 0; i < 5; i++) {
+        if (runtime.ch1Balloons[i]) {
+          drawBlueBalloon(ctx, balloonSpots[i].x, balloonSpots[i].y, runtime.animTick);
+        } else if (runtime.phase === 'minigame') {
+          drawHotspotMarker(ctx, balloonSpots[i].x, balloonSpots[i].y);
+        }
+      }
+
+      // Whale pillow & gift box
+      if (runtime.ch1WhalePlaced) {
+        drawWhalePillow(ctx, 275, 178);
+        ctx.fillStyle = '#d64564';
+        ctx.fillRect(298, 170, 16, 12);
+        ctx.fillStyle = '#f2d4a7';
+        ctx.fillRect(304, 170, 4, 12);
+      } else if (runtime.phase === 'minigame') {
+        drawHotspotMarker(ctx, 280, 175);
+      }
+
+      // Cake
+      if (runtime.ch1CandlesLit || runtime.phase === 'minigame') {
+        drawCake(ctx, 215, 182, runtime.ch1CandlesLit, runtime.ch1CandlesBlown || runtime.phase === 'outro' || runtime.phase === 'done');
+        if (!runtime.ch1CandlesLit && runtime.phase === 'minigame') {
+          drawHotspotMarker(ctx, 215, 160);
+        }
+      }
+
+      // Characters
+      const hug = runtime.phase === 'outro' || runtime.phase === 'done';
+      const allReady = runtime.ch1Balloons.every(Boolean) && runtime.ch1WhalePlaced && runtime.ch1CandlesLit && runtime.ch1PuzzleSolved;
+      if (allReady && !runtime.ch1DoorOpened && runtime.phase === 'minigame') {
+        drawHotspotMarker(ctx, 418, 118);
+      }
+      if (runtime.ch1DoorOpened || hug) {
+        drawCharacterSprite(ctx, 'dasha', 170, 238, { scale: 2, hug: hug });
+        drawCharacterSprite(ctx, 'nadezhda', 240, 238, { scale: 2, hug: hug });
+        drawCharacterSprite(ctx, 'ksenia', 310, 238, { scale: 2, hug: hug });
+      } else {
+        const dashaX = runtime.phase === 'minigame' ? 140 : 210;
+        drawCharacterSprite(ctx, 'dasha', dashaX, 238, { scale: 2, bob: Math.sin(runtime.animTick * 0.08) * 1.5 });
+      }
+    }
+
+    // Scene 2: Moldova Saharna (Pond & Zoo)
+    function renderChapter2(ctx) {
+      if (runtime.ch2SubStage === 'pond' && runtime.phase !== 'outro' && runtime.phase !== 'done') {
+        // Sky & hills of Saharna
+        ctx.fillStyle = '#b9e2f5';
+        ctx.fillRect(0, 0, 480, 88);
+        ctx.fillStyle = '#5f9e6b';
+        ctx.fillRect(0, 56, 480, 36);
+        ctx.fillStyle = '#366948';
+        for (let tx = 20; tx < 480; tx += 54) {
+          ctx.fillRect(tx, 34, 24, 28);
+          ctx.fillRect(tx + 5, 24, 14, 12);
+        }
+        // Pond water
+        ctx.fillStyle = '#2d7694';
+        ctx.fillRect(0, 88, 480, 182);
+        ctx.fillStyle = '#4092b3';
+        for (let wy = 104; wy < 260; wy += 24) {
+          const shift = Math.sin(runtime.animTick * 0.05 + wy) * 8;
+          ctx.fillRect(30 + shift, wy, 48, 2);
+          ctx.fillRect(260 - shift, wy + 10, 58, 2);
+        }
+
+        // Boat movement update
+        if (runtime.phase === 'minigame') {
+          if (runtime.keysDown.left) runtime.boatTargetX = Math.max(50, runtime.boatX - 6);
+          if (runtime.keysDown.right) runtime.boatTargetX = Math.min(430, runtime.boatX + 6);
+          if (runtime.keysDown.up) runtime.boatTargetY = Math.max(105, runtime.boatY - 6);
+          if (runtime.keysDown.down) runtime.boatTargetY = Math.min(238, runtime.boatY + 6);
+
+          const dx = runtime.boatTargetX - runtime.boatX;
+          const dy = runtime.boatTargetY - runtime.boatY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 2) {
+            runtime.boatX += (dx / dist) * 2.2;
+            runtime.boatY += (dy / dist) * 2.2;
+          }
+
+          // Check lily photo collisions
+          if (!runtime.moldovaPondFailed) for (let i = 0; i < runtime.lilies.length; i++) {
+            const l = runtime.lilies[i];
+            if (!l.photographed && Math.hypot(runtime.boatX - l.x, runtime.boatY - l.y) < 32) {
+              l.photographed = true;
+              runtime.cameraFlash = 10;
+              playSnap();
+              spawnHearts(l.x, l.y - 12, 4);
+              const doneCount = runtime.lilies.filter(function(li) { return li.photographed; }).length;
+              showCustomSpeakerLine('dasha', 'happy', `Фотография ${doneCount}/5`, `Щёлк! Какая нежная кувшинка — сразу в альбом!`);
+              updateMinigameUI();
+
+              if (doneCount === 5) {
+                setTimeout(function() {
+                  if (appState.currentChapter === 2 && runtime.phase === 'minigame' && !runtime.moldovaPondFailed && runtime.kseniaCalm > 0) {
+                    runtime.ch2SubStage = 'zoo';
+                    stopMoldovaTimer();
+                    playPop();
+                    showCustomSpeakerLine('nadezhda', 'happy', `Надежда Николаевна · В зоопарке`, `Причалили! Ксения, ты герой! А теперь — идём кормить животных!`);
+                    updateMinigameUI();
+                  }
+                }, 900);
+              }
+            }
+          }
+        }
+
+        // Draw Water Lilies
+        for (let i = 0; i < runtime.lilies.length; i++) {
+          const l = runtime.lilies[i];
+          ctx.fillStyle = '#366948';
+          ctx.fillRect(l.x - 14, l.y - 6, 28, 12);
+          ctx.fillStyle = l.photographed ? '#fcf9f1' : '#f28ca6';
+          ctx.fillRect(l.x - 6, l.y - 11, 12, 8);
+          ctx.fillStyle = '#ffcf40';
+          ctx.fillRect(l.x - 2, l.y - 9, 4, 4);
+          if (!l.photographed && runtime.phase === 'minigame') {
+            ctx.strokeStyle = '#f2d4a7';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(l.x - 16, l.y - 14, 32, 24);
+          }
+        }
+
+        // Wooden boat + 3 friends sitting
+        const bx = Math.round(runtime.boatX);
+        const by = Math.round(runtime.boatY);
+        const rock = Math.sin(runtime.animTick * 0.08) * 1.5;
+        drawCharacterSprite(ctx, 'ksenia', bx - 22, by + 2, { scale: 1.7, sit: true, bob: rock });
+        drawCharacterSprite(ctx, 'dasha', bx, by + 2, { scale: 1.7, sit: true, bob: rock });
+        drawCharacterSprite(ctx, 'nadezhda', bx + 22, by + 2, { scale: 1.7, sit: true, bob: rock });
+        // Boat hull
+        ctx.fillStyle = '#855336';
+        ctx.fillRect(bx - 38, by - 4 + rock, 76, 14);
+        ctx.fillStyle = '#5e3822';
+        ctx.fillRect(bx - 32, by + 10 + rock, 64, 5);
+
+        if (runtime.cameraFlash > 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.fillRect(0, 0, 480, 270);
+          runtime.cameraFlash--;
+        }
+      } else {
+        // Contact Zoo Meadow
+        ctx.fillStyle = '#bfe8f7';
+        ctx.fillRect(0, 0, 480, 95);
+        ctx.fillStyle = '#75b569';
+        ctx.fillRect(0, 95, 480, 175);
+        // Wooden fence
+        ctx.fillStyle = '#a87648';
+        ctx.fillRect(0, 102, 480, 6);
+        ctx.fillRect(0, 118, 480, 6);
+        for (let fx = 16; fx < 480; fx += 44) {
+          ctx.fillRect(fx, 92, 8, 38);
+        }
+
+        // 4 Zoo Animals
+        for (let i = 0; i < runtime.zooAnimals.length; i++) {
+          const a = runtime.zooAnimals[i];
+          if (a.jump > 0) a.jump--;
+          const jy = -Math.sin((a.jump / 14) * Math.PI) * 12;
+          drawZooAnimal(ctx, a.id, a.x, a.y + jy, a.fed);
+          if (!a.fed && runtime.phase === 'minigame') {
+            drawHotspotMarker(ctx, a.x, a.y - 44);
+          }
+        }
+
+        drawCharacterSprite(ctx, 'dasha', 42, 245, { scale: 1.8 });
+        drawCharacterSprite(ctx, 'ksenia', 240, 248, { scale: 1.8, hug: runtime.phase === 'outro' });
+        drawCharacterSprite(ctx, 'nadezhda', 438, 245, { scale: 1.8 });
+      }
+    }
+
+    function drawZooAnimal(ctx, id, x, y, fed) {
+      if (id === 'horse') {
+        ctx.fillStyle = '#8f5232';
+        ctx.fillRect(x - 18, y - 22, 32, 16);
+        ctx.fillRect(x - 16, y - 6, 5, 12);
+        ctx.fillRect(x + 6, y - 6, 5, 12);
+        ctx.fillRect(x + 8, y - 34, 10, 16);
+        ctx.fillRect(x + 14, y - 34, 10, 8);
+        ctx.fillStyle = '#3d2214';
+        ctx.fillRect(x + 6, y - 34, 4, 14); // mane
+        ctx.fillStyle = '#222624';
+        ctx.fillRect(x + 17, y - 31, 2, 2);
+      } else if (id === 'alpaca') {
+        ctx.fillStyle = '#f5ebd6';
+        ctx.fillRect(x - 14, y - 20, 28, 16);
+        ctx.fillRect(x - 12, y - 4, 4, 10);
+        ctx.fillRect(x + 8, y - 4, 4, 10);
+        ctx.fillRect(x - 12, y - 38, 10, 20);
+        ctx.fillRect(x - 14, y - 42, 12, 8);
+        ctx.fillStyle = '#222624';
+        ctx.fillRect(x - 10, y - 38, 2, 2);
+      } else if (id === 'pig') {
+        ctx.fillStyle = '#f5a6b8';
+        ctx.fillRect(x - 14, y - 16, 28, 14);
+        ctx.fillRect(x - 12, y - 2, 4, 6);
+        ctx.fillRect(x + 8, y - 2, 4, 6);
+        ctx.fillStyle = '#e07b92';
+        ctx.fillRect(x + 12, y - 11, 6, 6); // snout
+        ctx.fillStyle = '#222624';
+        ctx.fillRect(x + 8, y - 13, 2, 2);
+      } else if (id === 'ostrich') {
+        ctx.fillStyle = '#2f3330';
+        ctx.fillRect(x - 12, y - 22, 24, 14);
+        ctx.fillStyle = '#e3b598';
+        ctx.fillRect(x - 6, y - 8, 3, 14);
+        ctx.fillRect(x + 3, y - 8, 3, 14);
+        ctx.fillRect(x + 4, y - 44, 5, 24); // long neck
+        ctx.fillStyle = '#e39a4b';
+        ctx.fillRect(x + 8, y - 43, 8, 4); // beak
+        ctx.fillStyle = '#222624';
+        ctx.fillRect(x + 6, y - 43, 2, 2);
+      }
+      if (fed) {
+        ctx.fillStyle = '#d64564';
+        ctx.fillRect(x - 2, y - 50, 4, 4);
+      }
+    }
+
+    // Scene 3: Gym 
+    function renderChapter3(ctx) {
+      // Gym wall & parquet floor
+      ctx.fillStyle = '#e8dfc8';
+      ctx.fillRect(0, 0, 480, 130);
+      ctx.fillStyle = '#d6a86e';
+      ctx.fillRect(0, 130, 480, 140);
+      ctx.fillStyle = '#bf8e52';
+      for (let gx = 0; gx < 480; gx += 48) {
+        ctx.fillRect(gx, 130, 2, 140);
+      }
+      // Gym court lines
+      ctx.strokeStyle = '#fcf9f1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(30, 145, 420, 110);
+
+      // Ping-pong table in background
+      ctx.fillStyle = '#286646';
+      ctx.fillRect(145, 92, 190, 42);
+      ctx.strokeStyle = '#fcf9f1';
+      ctx.strokeRect(145, 92, 190, 42);
+      ctx.fillStyle = '#fcf9f1';
+      ctx.fillRect(239, 86, 3, 50); // net
+
+      // Supporting characters cheering
+      drawCharacterSprite(ctx, 'ksenia', 68, 155, { scale: 1.7, paddle: true });
+      drawCharacterSprite(ctx, 'nadezhda', 412, 155, { scale: 1.7, paddle: true });
+
+      if (runtime.phase === 'minigame') {
+        if (runtime.keysDown.left) runtime.paddleX = Math.max(52, runtime.paddleX - 5);
+        if (runtime.keysDown.right) runtime.paddleX = Math.min(428, runtime.paddleX + 5);
+
+        // Update ball physics
+        runtime.ballX += runtime.ballVX;
+        runtime.ballY += runtime.ballVY;
+
+        if (runtime.ballX < 24 || runtime.ballX > 456) {
+          runtime.ballVX *= -1;
+          runtime.ballX = Math.max(24, Math.min(456, runtime.ballX));
+        }
+        if (runtime.ballY < 26) {
+          runtime.ballVY = Math.abs(runtime.ballVY);
+        }
+
+        // Paddle collision near y = 215
+        if (runtime.ballVY > 0 && runtime.ballY >= 202 && runtime.ballY <= 220 && Math.abs(runtime.ballX - runtime.paddleX) < 42) {
+          runtime.ballVY = -(2.1 + Math.min(runtime.rallyHits, 6) * 0.16);
+          runtime.ballVX = (runtime.ballX - runtime.paddleX) * 0.12 + (Math.random() * 0.6 - 0.3);
+          runtime.rallyHits++;
+          playBounce(runtime.rallyHits);
+          spawnHearts(runtime.ballX, runtime.ballY, 3);
+
+          if (runtime.rallyHits === 2) {
+            showCustomSpeakerLine('ksenia', 'laugh', `Бадминтон!`, `Ого, мячик взлетел под потолок — мы уже играем в бадминтон!`);
+          } else if (runtime.rallyHits === 4) {
+            showCustomSpeakerLine('nadezhda', 'laugh', `Догонялки!`, `Лови его по всему залу! Настоящие догонялки!`);
+          } else if (runtime.rallyHits === 6) {
+            showCustomSpeakerLine('dasha', 'laugh', `Фигурное катание!`, `Смотрите, как мы скользим по паркету — почти фигурное катание!`);
+          }
+
+          updateMinigameUI();
+          if (runtime.rallyHits >= runtime.rallyGoal) {
+            completeMinigame();
+            return;
+          }
+        }
+
+        // Gentle reset if missed (no harsh game over!)
+        if (runtime.ballY > 265) {
+          runtime.ballX = 240;
+          runtime.ballY = 85;
+          runtime.ballVX = (Math.random() > 0.5 ? 1 : -1) * 2.1;
+          runtime.ballVY = 1.9;
+          showCustomSpeakerLine('nadezhda', 'happy', `Подача снова!`, `Улетел в угол! Ничего, подаём ещё раз — у нас весёлый матч!`);
+        }
+
+        // Skate sparkle trail in mode >= 6
+        if (runtime.rallyHits >= 6) {
+          runtime.skateTrail.push({ x: runtime.paddleX, y: 245, life: 18 });
+        }
+        for (let i = runtime.skateTrail.length - 1; i >= 0; i--) {
+          const st = runtime.skateTrail[i];
+          st.life--;
+          if (st.life <= 0) runtime.skateTrail.splice(i, 1);
+          else {
+            ctx.fillStyle = '#bfe3f5';
+            ctx.fillRect(Math.round(st.x - 10), st.y, 20, 3);
+          }
+        }
+
+        // Draw ball / shuttlecock
+        ctx.fillStyle = '#fcf9f1';
+        ctx.fillRect(Math.round(runtime.ballX - 5), Math.round(runtime.ballY - 5), 10, 10);
+        if (runtime.rallyHits >= 2 && runtime.rallyHits < 4) {
+          // Shuttlecock feathers
+          ctx.fillStyle = '#4a9ec9';
+          ctx.fillRect(Math.round(runtime.ballX - 7), Math.round(runtime.ballY - 10), 14, 5);
+        }
+
+        // Player sprite + paddle
+        drawCharacterSprite(ctx, 'dasha', Math.round(runtime.paddleX), 252, { scale: 1.8, paddle: true });
+        ctx.fillStyle = '#c94338';
+        ctx.fillRect(Math.round(runtime.paddleX - 30), 214, 60, 7);
+        ctx.strokeStyle = '#222624';
+        ctx.strokeRect(Math.round(runtime.paddleX - 30), 214, 60, 7);
+      } else {
+        drawCharacterSprite(ctx, 'dasha', 240, 240, { scale: 2, hug: runtime.phase === 'outro' });
+      }
+    }
+
+    // Scene 4: Dorm Room 314
+    function renderChapter4(ctx) {
+      // Cozy evening room
+      ctx.fillStyle = runtime.dashaRecovered ? '#f5ebd9' : '#e0d6c8';
+      ctx.fillRect(0, 0, 480, 185);
+      ctx.fillStyle = '#a87d56';
+      ctx.fillRect(0, 185, 480, 85);
+
+      // Door with 314 plaque
+      ctx.fillStyle = '#855836';
+      ctx.fillRect(380, 56, 66, 129);
+      ctx.fillStyle = '#f2d4a7';
+      ctx.fillRect(402, 74, 22, 12);
+      ctx.fillStyle = '#2a302b';
+      ctx.fillRect(406, 78, 14, 4);
+
+      // Evening Tiraspol window
+      ctx.fillStyle = '#253852';
+      ctx.fillRect(195, 32, 95, 76);
+      ctx.strokeStyle = '#5c4632';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(195, 32, 95, 76);
+      ctx.fillStyle = '#ffcf40'; // stars & distant Tiraspol lights
+      ctx.fillRect(212, 46, 3, 3);
+      ctx.fillRect(256, 52, 3, 3);
+      ctx.fillRect(228, 86, 8, 10);
+      ctx.fillRect(245, 92, 6, 8);
+      drawPixelPlant(ctx, 212, 108);
+
+      // Cozy Bed on the left
+      ctx.fillStyle = '#6e472b';
+      ctx.fillRect(42, 152, 136, 48);
+      ctx.fillStyle = '#fcf9f1';
+      ctx.fillRect(50, 138, 34, 22); // pillow
+
+      if (!runtime.dashaRecovered && runtime.phase !== 'outro' && runtime.phase !== 'done') {
+        // Dasha resting under warm blanket
+        drawCharacterSprite(ctx, 'dasha', 68, 165, { scale: 1.9, lying: true });
+        ctx.fillStyle = '#366948';
+        ctx.fillRect(72, 150, 100, 34);
+        ctx.fillStyle = '#f2d4a7';
+        ctx.fillRect(88, 158, 68, 6);
+      } else {
+        // Healthy Dasha standing and hugging!
+        drawCharacterSprite(ctx, 'dasha', 135, 238, { scale: 2, hug: true });
+      }
+
+      // Bedside table with Care Items
+      drawDesk(ctx, 330, 178);
+      // Tea cup
+      ctx.fillStyle = runtime.careItems.tea ? '#4a9ec9' : '#fcf9f1';
+      ctx.fillRect(278, 168, 12, 10);
+      if (runtime.careItems.tea) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(282, 158 - (runtime.animTick % 8), 3, 6);
+      }
+      // Medicine kit
+      ctx.fillStyle = '#fcf9f1';
+      ctx.fillRect(320, 166, 20, 12);
+      ctx.fillStyle = '#c94338';
+      ctx.fillRect(328, 168, 4, 8);
+      ctx.fillRect(326, 170, 8, 4);
+      // Warm soup bowl
+      ctx.fillStyle = '#e39a4b';
+      ctx.fillRect(365, 169, 20, 9);
+
+      if (runtime.phase === 'minigame') {
+        if (!runtime.careItems.tea) drawHotspotMarker(ctx, 284, 152);
+        if (!runtime.careItems.meds) drawHotspotMarker(ctx, 330, 152);
+        if (!runtime.careItems.soup) drawHotspotMarker(ctx, 375, 152);
+        if (!runtime.careItems.hug) drawHotspotMarker(ctx, 130, 140);
+      }
+
+      // Ksenia & Nadezhda beside Dasha
+      const kX = runtime.dashaRecovered ? 205 : 235;
+      const nX = runtime.dashaRecovered ? 265 : 295;
+      drawCharacterSprite(ctx, 'ksenia', kX, 238, { scale: 2, hug: runtime.dashaRecovered });
+      drawCharacterSprite(ctx, 'nadezhda', nX, 238, { scale: 2, hug: runtime.dashaRecovered });
+    }
+
+    function renderMeetingScene(ctx, who) {
+      ctx.fillStyle = '#d8e5df';
+      ctx.fillRect(0, 0, 480, 270);
+      ctx.fillStyle = '#b7a58d';
+      ctx.fillRect(0, 220, 480, 50);
+      ctx.fillStyle = '#5d5147';
+      ctx.fillRect(34, 82, 412, 18);
+      ctx.fillStyle = '#3d332c';
+      ctx.fillRect(48, 100, 18, 120);
+      ctx.fillRect(414, 100, 18, 120);
+      ctx.fillStyle = '#fcf9f1';
+      ctx.fillRect(88, 106, 304, 88);
+      ctx.fillStyle = '#366948';
+      ctx.font = '14px monospace';
+      ctx.fillText(who === 'ksenia' ? 'Д/Р УРАВНЕНИЯ' : 'НИР · ТЕМЫ', 105, 130);
+      ctx.fillStyle = '#252b26';
+      ctx.fillRect(105, 145, 270, 3);
+      ctx.fillRect(105, 160, 220, 3);
+      ctx.fillRect(105, 175, 250, 3);
+      drawCharacterSprite(ctx, 'dasha', 320, 238, { scale: 2 });
+      drawCharacterSprite(ctx, who, 155, 238, { scale: 2 });
+    }
+
+    function renderParkScene(ctx) {
+      ctx.fillStyle = '#b9dff0'; ctx.fillRect(0, 0, 480, 270);
+      ctx.fillStyle = '#78ad67'; ctx.fillRect(0, 150, 480, 120);
+      ctx.fillStyle = '#6f5038';
+      ctx.fillRect(0, 210, 480, 18);
+      ctx.fillStyle = '#47733f';
+      for (let x = 18; x < 480; x += 58) {
+        ctx.fillRect(x, 62, 16, 88);
+        ctx.fillStyle = '#3d6f38'; ctx.fillRect(x - 18, 52, 52, 38);
+        ctx.fillStyle = '#47733f';
+      }
+      drawCharacterSprite(ctx, 'dasha', 190, 238, { scale: 2 });
+      drawCharacterSprite(ctx, 'ksenia', 240, 238, { scale: 2 });
+      drawCharacterSprite(ctx, 'nadezhda', 290, 238, { scale: 2 });
+      drawPixelCat(ctx, 105, 204, runtime.ch8CatsFed);
+      drawPixelDog(ctx, 382, 202, runtime.ch8DogsFed);
+    }
+
+    function drawPixelCat(ctx, x, y, fed) {
+      ctx.fillStyle = '#c98a50';
+      ctx.fillRect(x - 16, y - 8, 32, 18);
+      ctx.fillRect(x - 13, y - 18, 26, 16);
+      ctx.fillRect(x - 13, y - 24, 7, 10);
+      ctx.fillRect(x + 6, y - 24, 7, 10);
+      ctx.fillStyle = '#e2ad73';
+      ctx.fillRect(x - 8, y - 15, 16, 10);
+      ctx.fillStyle = '#252b26';
+      ctx.fillRect(x - 7, y - 12, 3, 3); ctx.fillRect(x + 4, y - 12, 3, 3);
+      ctx.fillRect(x - 1, y - 8, 3, 2);
+      ctx.fillStyle = '#c98a50';
+      ctx.fillRect(x + 13, y - 5, 18, 4);
+      ctx.fillRect(x + 27, y - 10, 4, 8);
+      ctx.fillStyle = fed ? '#f28ca6' : '#f2d4a7';
+      ctx.fillRect(x - 7, y - 3, 14, 3);
+    }
+
+    function drawPixelDog(ctx, x, y, fed) {
+      ctx.fillStyle = '#8a6548';
+      ctx.fillRect(x - 20, y - 10, 40, 20);
+      ctx.fillRect(x - 16, y - 24, 30, 20);
+      ctx.fillRect(x - 23, y - 21, 8, 14);
+      ctx.fillRect(x + 13, y - 21, 8, 14);
+      ctx.fillStyle = '#b98a64';
+      ctx.fillRect(x - 8, y - 18, 20, 12);
+      ctx.fillStyle = '#252b26';
+      ctx.fillRect(x - 7, y - 14, 4, 4); ctx.fillRect(x + 5, y - 14, 4, 4);
+      ctx.fillRect(x - 1, y - 8, 5, 3);
+      ctx.fillStyle = '#8a6548';
+      ctx.fillRect(x - 18, y + 8, 7, 12); ctx.fillRect(x + 11, y + 8, 7, 12);
+      ctx.fillRect(x + 18, y - 5, 18, 5); ctx.fillRect(x + 32, y - 12, 5, 10);
+      ctx.fillStyle = fed ? '#f28ca6' : '#f2d4a7';
+      ctx.fillRect(x - 8, y - 4, 16, 3);
+    }
+
+    function renderBusScene(ctx) {
+      const bump = runtime.ch9BumpUntil > Date.now() ? (Math.sin(runtime.animTick * 0.8) * 3) : 0;
+      ctx.fillStyle = '#9fb1bc';
+      ctx.fillRect(0, 0, 480, 270);
+      ctx.fillStyle = '#dce8ed';
+      ctx.fillRect(0, 0, 480, 28);
+
+      // Bus windows
+      ctx.fillStyle = '#79a9c3';
+      ctx.fillRect(18, 34, 444, 68);
+      ctx.fillStyle = '#bedde9';
+      ctx.fillRect(24, 40, 432, 55);
+      ctx.fillStyle = '#89b5c7';
+      ctx.fillRect(18, 92, 444, 8);
+
+      // Interior floor and aisle
+      ctx.fillStyle = '#d8cdb7';
+      ctx.fillRect(0, 100, 480, 170);
+      ctx.fillStyle = '#c7bea9';
+      ctx.fillRect(156, 100, 168, 170);
+      ctx.fillStyle = '#ece6da';
+      ctx.fillRect(232, 100, 16, 170);
+
+      function drawBusSeat(x, y, occupied, windowSeat) {
+        ctx.fillStyle = '#4d5966';
+        ctx.fillRect(x - 27, y - 18, 54, 46);
+        ctx.fillStyle = '#68798a';
+        ctx.fillRect(x - 23, y - 14, 46, 38);
+        ctx.fillStyle = '#3d4652';
+        ctx.fillRect(x - 27, y + 24, 54, 7);
+        if (windowSeat) ctx.fillStyle = '#8fa0ad';
+        else ctx.fillStyle = '#738292';
+        ctx.fillRect(x - 20, y - 8, 40, 5);
+        if (!occupied) {
+          ctx.fillStyle = '#596775';
+          ctx.fillRect(x - 18, y - 6, 36, 28);
+        }
+      }
+
+      // Two seat rows on each side, aisle in the middle.
+      drawBusSeat(82, 142, false, true); drawBusSeat(82, 214, false, true);
+      drawBusSeat(128, 142, false, false); drawBusSeat(128, 214, false, false);
+      drawBusSeat(352, 142, false, false); drawBusSeat(352, 214, false, false);
+      drawBusSeat(398, 142, false, true); drawBusSeat(398, 214, false, true);
+
+      // Ksenia is in the forward left window seat; neighboring left seat is empty.
+      drawCharacterSprite(ctx, 'ksenia', 82, 151 + bump, { scale: 1.35 });
+
+      // Rear left pair: Nadezhda at the window, Dasha beside her toward aisle.
+      drawCharacterSprite(ctx, 'nadezhda', 82, 224 + bump, { scale: 1.55 });
+      drawCharacterSprite(ctx, 'dasha', 128, 221 + bump, { scale: 1.42, bob: Math.sin(runtime.animTick * 0.035) * 0.35 });
+
+      // Draw Dasha leaning toward Nadezhda's shoulder.
+      ctx.fillStyle = '#7a1c34';
+      ctx.fillRect(104, 188 + bump, 15, 8);
+
+      if (runtime.ch9PettingUntil > Date.now()) {
+        ctx.strokeStyle = '#f2d4a7';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(101, 190 + bump);
+        ctx.lineTo(112, 181 + bump);
+        ctx.stroke();
+      }
+
+      if (!runtime.ch9GlassesTaken) {
+        ctx.fillStyle = '#9dc9df';
+        ctx.fillRect(121, 197 + bump, 7, 5); ctx.fillRect(134, 197 + bump, 7, 5);
+        ctx.fillRect(128, 199 + bump, 6, 2);
+      }
+      if (!runtime.ch9PhoneTaken) {
+        ctx.fillStyle = '#252b26';
+        ctx.fillRect(151, 207 + bump, 10, 17);
+        ctx.fillStyle = '#69a5c5';
+        ctx.fillRect(153, 209 + bump, 6, 11);
+      }
+
+      if (runtime.ch9BumpUntil > Date.now()) {
+        ctx.fillStyle = '#b87421';
+        ctx.fillRect(220, 248, 40, 5);
+        ctx.fillRect(228, 243, 24, 5);
+      }
+    }
+
+    // Scene 5: Sunset Finale "Продолжение следует..."
+    function renderFinale(ctx) {
+      // Warm sunset gradient stripes
+      const stripes = ['#3c2f59', '#6e3a5c', '#ad5258', '#d97a4b', '#f2b863'];
+      for (let i = 0; i < stripes.length; i++) {
+        ctx.fillStyle = stripes[i];
+        ctx.fillRect(0, i * 36, 480, 36);
+      }
+      // Glowing pixel sun
+      ctx.fillStyle = '#ffe28a';
+      ctx.fillRect(216, 120, 48, 48);
+
+      // Silhouette skyline of Tiraspol park & trees
+      ctx.fillStyle = '#252b26';
+      ctx.fillRect(0, 175, 480, 95);
+      ctx.fillStyle = '#366948';
+      ctx.fillRect(0, 175, 480, 12);
+
+      // Gentle falling sparkles
+      for (let s = 0; s < 14; s++) {
+        const sx = (s * 37 + runtime.animTick * 0.4) % 480;
+        const sy = (s * 29 + runtime.animTick * 0.6) % 175;
+        ctx.fillStyle = '#fcf9f1';
+        ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+      }
+
+      // All three friends hugging together
+      drawCharacterSprite(ctx, 'ksenia', 196, 240, { scale: 2.2, hug: true });
+      drawCharacterSprite(ctx, 'dasha', 240, 240, { scale: 2.2, hug: true });
+      drawCharacterSprite(ctx, 'nadezhda', 284, 240, { scale: 2.2, hug: true });
+
+      // Floating pixel hearts above them
+      const hY = 128 + Math.sin(runtime.animTick * 0.08) * 4;
+      ctx.fillStyle = '#d64564';
+      ctx.fillRect(236, hY, 4, 4);
+      ctx.fillRect(242, hY, 4, 4);
+      ctx.fillRect(236, hY + 3, 10, 4);
+      ctx.fillRect(238, hY + 7, 6, 2);
+
+      // Pixel banner: "ПРОДОЛЖЕНИЕ СЛЕДУЕТ..."
+      ctx.fillStyle = '#252b26';
+      ctx.fillRect(92, 26, 296, 34);
+      ctx.strokeStyle = '#f2d4a7';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(94, 28, 292, 30);
+      ctx.fillStyle = '#fcf9f1';
+      ctx.font = 'bold 14px "Pixelify Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ПРОДОЛЖЕНИЕ СЛЕДУЕТ...', 240, 43);
+    }
+
+    // =========================================================================
+    // 10. POLAROID SNAPSHOTS & LETTERS
+    // =========================================================================
+    function updatePolaroids() {
+      const chapterForCard = [null, 5, 6, 1, 2, 8, 9, 3, 4];
+      for (let i = 1; i <= 8; i++) {
+        const card = document.getElementById('pol-' + i);
+        const sub = document.getElementById('pol-sub-' + i);
+        const cvs = document.getElementById('pol-canvas-' + i);
+        if (!card || !sub || !cvs) continue;
+
+        const chapter = chapterForCard[i];
+        const unlocked = appState.completedChapters.indexOf(chapter) !== -1;
+        card.classList.toggle('is-unlocked', unlocked);
+        const ctx = cvs.getContext('2d');
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        if (!unlocked) {
+          ctx.fillStyle = '#ddd3c2'; ctx.fillRect(0, 0, 120, 90);
+          ctx.fillStyle = '#737872'; ctx.fillRect(52, 34, 16, 22);
+          ctx.fillStyle = '#faf6ef'; ctx.fillRect(58, 41, 4, 8);
+          continue;
+        }
+
+        if (i === 1) {
+          sub.textContent = 'Первая пара: пронзительный взгляд Ксении и формулы у доски.';
+          ctx.fillStyle = '#d8e5df'; ctx.fillRect(0, 0, 120, 90);
+          ctx.fillStyle = '#fcf9f1'; ctx.fillRect(18, 12, 84, 48);
+          ctx.fillStyle = '#366948'; ctx.fillRect(36, 25, 48, 3); ctx.fillRect(36, 38, 64, 3);
+          ctx.fillStyle = '#252b26'; ctx.fillRect(30, 62, 20, 28); ctx.fillRect(72, 62, 20, 28);
+        } else if (i === 2) {
+          sub.textContent = 'Карта НИР, собранная с Надеждой Николаевной.';
+          ctx.fillStyle = '#dceff8'; ctx.fillRect(0, 0, 120, 90);
+          ctx.fillStyle = '#fcf9f1'; ctx.fillRect(16, 10, 88, 70);
+          ctx.fillStyle = '#366948'; ctx.fillRect(28, 24, 64, 3); ctx.fillRect(28, 38, 48, 3); ctx.fillRect(28, 52, 58, 3);
+        } else if (i === 3) {
+          sub.textContent = 'Сюрприз удался! Кит, шары и задутые свечи в 301-м.';
+          ctx.fillStyle = '#f3ebd9'; ctx.fillRect(0, 0, 120, 90);
+          ctx.fillStyle = '#4a9ec9'; ctx.fillRect(18, 12, 12, 16); ctx.fillRect(88, 14, 12, 16);
+          drawWhalePillow(ctx, 60, 62); drawCake(ctx, 32, 72, true, true);
+        } else if (i === 4) {
+          sub.textContent = 'Пруд с кувшинками и весёлые звери!';
+          ctx.fillStyle = '#2d7694'; ctx.fillRect(0, 32, 120, 58);
+          ctx.fillStyle = '#75b569'; ctx.fillRect(0, 0, 120, 32);
+          ctx.fillStyle = '#f28ca6'; ctx.fillRect(24, 52, 12, 8); ctx.fillRect(84, 62, 12, 8);
+        } else if (i === 5) {
+          sub.textContent = 'Прогулка втроём: кошки, собаки и общий кадр со смехом.';
+          ctx.fillStyle = '#b9dff0'; ctx.fillRect(0, 0, 120, 90);
+          ctx.fillStyle = '#78ad67'; ctx.fillRect(0, 58, 120, 32);
+          ctx.fillStyle = '#366948'; ctx.fillRect(36, 48, 12, 30); ctx.fillRect(54, 48, 12, 30); ctx.fillRect(72, 48, 12, 30);
+        } else if (i === 6) {
+          sub.textContent = 'Даша спит на плече Надежды Николаевны в автобусе.';
+          ctx.fillStyle = '#aebdcc'; ctx.fillRect(0, 0, 120, 90);
+          ctx.fillStyle = '#5f4638'; ctx.fillRect(10, 54, 100, 26);
+          ctx.fillStyle = '#7d624f'; ctx.fillRect(18, 72, 84, 8);
+          ctx.fillStyle = '#252b26'; ctx.fillRect(48, 50, 28, 18); ctx.fillRect(72, 56, 20, 12);
+        } else if (i === 7) {
+          sub.textContent = 'Когда настольный теннис перерос в фигурное катание!';
+          ctx.fillStyle = '#d6a86e'; ctx.fillRect(0, 36, 120, 54);
+          ctx.fillStyle = '#286646'; ctx.fillRect(28, 30, 64, 16);
+          ctx.fillStyle = '#fcf9f1'; ctx.fillRect(58, 16, 6, 6); ctx.fillStyle = '#c94338'; ctx.fillRect(46, 68, 28, 5);
+        } else if (i === 8) {
+          sub.textContent = 'Чай, лекарства и крепкие объятия в 314-й комнате.';
+          ctx.fillStyle = '#e0d6c8'; ctx.fillRect(0, 0, 120, 90);
+          ctx.fillStyle = '#366948'; ctx.fillRect(16, 54, 48, 22);
+          ctx.fillStyle = '#d64564'; ctx.fillRect(58, 36, 6, 6);
+        }
+      }
+    }
+
+    function toggleLetter(who) {
+      ensureAudio();
+      const paper = document.getElementById('letter-' + who);
+      const btn = document.getElementById('btn-env-' + who);
+      const status = document.getElementById('env-status-' + who);
+      if (!paper || !btn || !status) return;
+
+      const isOpen = paper.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+      status.textContent = isOpen ? `Открыто` : `Запечатано`;
+
+      if (isOpen) {
+        playEnvelopeSound();
+        if (appState.openedLetters.indexOf(who) === -1) {
+          appState.openedLetters.push(who);
+          saveState();
+        }
+      }
+    }
+
+
+    function resetProgress(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Точно сбросить?`;
+        setTimeout(function() {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Сбросить`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Сбросить`;
+
+      appState.completedChapters = [];
+      appState.openedLetters = [];
+      ['ksenia', 'nadezhda'].forEach(function(w) {
+        const paper = document.getElementById('letter-' + w);
+        const eb = document.getElementById('btn-env-' + w);
+        const st = document.getElementById('env-status-' + w);
+        if (paper) paper.classList.remove('is-open');
+        if (eb) eb.setAttribute('aria-expanded', 'false');
+        if (st) st.textContent = `Запечатано`;
+      });
+
+      selectChapter(0);
+      updatePolaroids();
+      saveState();
+    }
+
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {}
+      }
+    }
+
+    async function initApp() {
+      // Draw static character portraits on dossier cards
+      drawPortraitOnCanvas('card-portrait-dasha', 'dasha', 'happy');
+      drawPortraitOnCanvas('card-portrait-ksenia', 'ksenia', 'happy');
+      drawPortraitOnCanvas('card-portrait-nadezhda', 'nadezhda', 'normal');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign({}, appState, saved);
+          }
+        } catch (e) {}
+      }
+
+      // Restore opened letters
+      if (Array.isArray(appState.openedLetters)) {
+        appState.openedLetters.forEach(function(w) {
+          const paper = document.getElementById('letter-' + w);
+          const eb = document.getElementById('btn-env-' + w);
+          const st = document.getElementById('env-status-' + w);
+          if (paper) paper.classList.add('is-open');
+          if (eb) eb.setAttribute('aria-expanded', 'true');
+          if (st) st.textContent = `Открыто`;
+        });
+      }
+
+      updateAudioButtons();
+      updatePolaroids();
+      selectChapter(appState.currentChapter || 0);
+
+      // Attach canvas listeners
+      const canvas = document.getElementById('game-canvas');
+      if (canvas) {
+        canvas.addEventListener('click', handleCanvasClick);
+        canvas.addEventListener('mousemove', handleCanvasMove);
+        canvas.addEventListener('touchmove', function(evt) {
+          if (appState.currentChapter === 3 && runtime.phase === 'minigame' && evt.touches[0]) {
+            handleCanvasMove(evt.touches[0]);
+          }
+        }, { passive: true });
+      }
+
+      // Keyboard controls
+      window.addEventListener('keydown', function(evt) {
+        if (evt.code === 'Space') {
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+          evt.preventDefault();
+          advanceDialog();
+        } else if (evt.code === 'ArrowLeft' || evt.code === 'KeyA') {
+          runtime.keysDown.left = true;
+        } else if (evt.code === 'ArrowRight' || evt.code === 'KeyD') {
+          runtime.keysDown.right = true;
+        } else if (evt.code === 'ArrowUp' || evt.code === 'KeyW') {
+          runtime.keysDown.up = true;
+        } else if (evt.code === 'ArrowDown' || evt.code === 'KeyS') {
+          runtime.keysDown.down = true;
+        }
+      });
+
+      window.addEventListener('keyup', function(evt) {
+        if (evt.code === 'ArrowLeft' || evt.code === 'KeyA') runtime.keysDown.left = false;
+        if (evt.code === 'ArrowRight' || evt.code === 'KeyD') runtime.keysDown.right = false;
+        if (evt.code === 'ArrowUp' || evt.code === 'KeyW') runtime.keysDown.up = false;
+        if (evt.code === 'ArrowDown' || evt.code === 'KeyS') runtime.keysDown.down = false;
+      });
+
+      requestAnimationFrame(renderLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
